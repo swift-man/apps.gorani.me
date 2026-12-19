@@ -1,0 +1,316 @@
+---
+import { siteConfig, type Locale } from '~/config/site';
+import { getApp } from '~/data/apps';
+import { APP_SLUGS } from '~/data/app-slugs';
+import { getUI } from '~/data/i18n';
+import { appPath, localizedPath } from '~/utils/site';
+import HomeVideo from './HomeVideo.astro';
+import AppStoreButton from '../apps/AppStoreButton.astro';
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = getUI(locale);
+const { scrollMotion, videoZoom, homeVideo, slogan } = siteConfig;
+const apps = APP_SLUGS.map((slug) => getApp(slug)!);
+---
+
+<div class="brand-story">
+  <section class="overture" data-scene={scrollMotion ? 'hero' : undefined}>
+    <div class="shell opening">
+      <p class="eyebrow">{t.heroEyebrow}</p>
+      <h1>{siteConfig.siteName}</h1>
+      <p class="slogan">{slogan[locale]}</p>
+      <p class="sr-only">{t.heroDescription}</p>
+      <div class="button-row">
+        <a class="primary-button" href="#collection">{t.browseApps} <span aria-hidden="true">↓</span></a>
+        <a class="secondary-button" href={localizedPath(locale, 'updates')}>{t.latestUpdates}</a>
+      </div>
+    </div>
+    {
+      homeVideo.enabled ? (
+        <div class:list={['reel', { zoom: videoZoom }]}>
+          <HomeVideo video={homeVideo} label={t.highlightVideoLabel} fallbackText={t.homeVideoFallback} />
+        </div>
+      ) : (
+        <nav class="ribbon" aria-label={t.appCollectionLabel}>
+          {apps.map((app, i) => (
+            <a href={localizedPath(locale, appPath(app.slug))} style={`--offset:${i - (apps.length - 1) / 2}`}>
+              <img src={app.icon} alt={app.name} width="160" height="160" />
+            </a>
+          ))}
+        </nav>
+      )
+    }
+  </section>
+  <section id="collection">
+    <h2 class="sr-only">{t.featuredAppsTitle}</h2>
+    {
+      apps.map((app, index) => {
+        const { effect, backdrop, video, externalUrl } = app.showcase;
+        const media = externalUrl || video;
+        const content = app.content[locale];
+        return (
+          <article
+            class={`chapter app-card--${app.theme}`}
+            data-backdrop={backdrop}
+            data-scene={scrollMotion && effect !== 'still' ? effect : undefined}
+          >
+            <div class="shell spread">
+              <div class="copy">
+                <div class="byline">
+                  <>
+                    <img src={app.icon} alt="" width="52" height="52" loading="lazy" />
+                    <h3>{app.name}</h3>
+                    <span>{app.platform}</span>
+                  </>
+                </div>
+                <p class="headline">{content.title}</p>
+                <p>{content.shortDescription}</p>
+                <div class="button-row">
+                  <a class="primary-button" href={localizedPath(locale, appPath(app.slug))}>
+                    {t.learnMore}
+                    <span class="sr-only">{app.name}</span>
+                    <span aria-hidden="true">→</span>
+                  </a>
+                  <AppStoreButton url={app.appStoreUrl} platform={app.platform} locale={locale} compact />
+                </div>
+              </div>
+              <div class="art">
+                {media ? (
+                  <video
+                    src={media}
+                    controls
+                    playsinline
+                    preload="none"
+                    poster={app.heroImage}
+                    aria-label={`${app.name}: ${t.appPreviewLabel}`}
+                  >
+                    {t.homeVideoFallback}
+                  </video>
+                ) : (
+                  <img
+                    src={app.heroImage}
+                    alt={`${app.name}: ${t.appPreviewLabel}`}
+                    width={app.heroSize.width}
+                    height={app.heroSize.height}
+                    loading="lazy"
+                  />
+                )}
+              </div>
+              <span class="folio" aria-hidden="true">
+                {String(index + 1).padStart(2, '0')} / {String(apps.length).padStart(2, '0')}
+              </span>
+            </div>
+          </article>
+        );
+      })
+    }
+  </section>
+</div>
+<script>
+  import { setupScenes } from '~/scripts/scroll-scenes';
+  setupScenes();
+</script>
+
+<style>
+  .brand-story {
+    overflow: clip;
+    overflow-wrap: anywhere;
+    word-break: keep-all;
+  }
+  .overture {
+    min-height: calc(100svh - 71px);
+    display: grid;
+    align-content: center;
+    padding: clamp(48px, 9svh, 120px) 0;
+    gap: clamp(56px, 10svh, 120px);
+    background: radial-gradient(
+      ellipse at center bottom,
+      color-mix(in srgb, var(--accent) 12%, transparent),
+      transparent 68%
+    );
+  }
+  .opening {
+    text-align: center;
+  }
+  .opening h1 {
+    font-size: clamp(2.5rem, 13vw, 11rem);
+    letter-spacing: -0.035em;
+    margin: 0 auto;
+    line-height: 1.04;
+  }
+  .slogan {
+    margin: 24px auto 32px;
+    font-size: clamp(1.2rem, 2.6vw, 2.4rem);
+    letter-spacing: -0.04em;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+  .opening .button-row,
+  .ribbon {
+    display: flex;
+    justify-content: center;
+  }
+  .ribbon {
+    gap: 3vw;
+  }
+  .ribbon a {
+    width: min(19vw, 16svh, 160px);
+    transform: translateX(calc(var(--offset) * -28% * (1 - var(--progress, 0))))
+      rotate(calc(var(--offset) * 8deg * (1 - var(--progress, 0))));
+    filter: drop-shadow(0 20px 20px #08142a20);
+  }
+  .ribbon img {
+    transition: translate 0.2s;
+  }
+  .ribbon a:is(:hover, :focus-visible) img {
+    translate: 0 -8%;
+  }
+  .reel {
+    width: min(100%, 142svh);
+    margin: auto;
+  }
+  .reel.zoom {
+    transform: scale(calc(0.74 + var(--progress, 1) * 0.26));
+    transform-origin: center top;
+  }
+  #collection {
+    scroll-margin-top: 70px;
+  }
+  .chapter {
+    position: relative;
+    background: var(--card-bg);
+    color: var(--card-ink);
+    --ink: var(--card-ink);
+    --page: var(--card-border);
+    --accent: var(--card-ink);
+  }
+  .chapter[data-backdrop='paper'] {
+    --card-bg: #faf6ed;
+    --card-ink: #281908;
+    --card-border: white;
+  }
+  .chapter[data-backdrop='night'] {
+    --card-bg: #101621;
+    --card-ink: #fff;
+    --card-border: #101621;
+  }
+  .chapter::before {
+    content: '';
+    position: absolute;
+    inset: -40px 0 0;
+    background: var(--card-bg);
+    mask-image: linear-gradient(transparent, black 40px);
+    -webkit-mask-image: linear-gradient(transparent, black 40px);
+    pointer-events: none;
+    opacity: var(--progress, 1);
+  }
+  .spread {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: center;
+    gap: 6vw;
+    padding: 96px 0;
+    min-height: calc(100svh - 71px);
+  }
+  .byline {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .byline h3 {
+    margin: 0;
+  }
+  .headline {
+    font-size: clamp(2rem, 4.4vw, 4.5rem);
+    font-weight: 750;
+    line-height: 1.13;
+    letter-spacing: -0.025em;
+    margin: 32px 0 24px;
+    text-wrap: balance;
+  }
+  .copy {
+    max-width: 36rem;
+    translate: 0 calc((1 - var(--progress, 1)) * 32px);
+  }
+  .copy .button-row {
+    margin-top: 32px;
+    align-items: center;
+    gap: 16px;
+  }
+  .copy :global(.store-button-overline) {
+    opacity: 1;
+  }
+  .copy :global(.store-button:hover) {
+    text-decoration: underline;
+  }
+  .art img,
+  .art video {
+    display: block;
+    width: 100%;
+    max-height: 64svh;
+    object-fit: contain;
+    border-radius: 16px;
+    box-shadow: 0 32px 64px #04091938;
+  }
+  .art video {
+    aspect-ratio: 16/9;
+    background: black;
+  }
+  .folio {
+    position: absolute;
+    right: 0;
+    bottom: 48px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.15em;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-scene='hero'] .opening {
+      animation: intro 0.65s ease-out;
+    }
+    @keyframes intro {
+      from {
+        opacity: 0.4;
+        transform: translateY(20px);
+      }
+    }
+    [data-scene='zoom'] .art {
+      transform: scale(calc(0.82 + 0.18 * var(--progress, 1)));
+    }
+    [data-scene='rise'] .art {
+      transform: translateY(calc(12% * (1 - var(--progress, 1))));
+    }
+    [data-scene='tilt'] .art {
+      transform: perspective(1200px) rotateY(calc(-26deg * (1 - var(--progress, 1))));
+    }
+  }
+  @media (min-width: 901px) and (min-height: 650px) and (prefers-reduced-motion: no-preference) {
+    .chapter[data-scene]::after {
+      display: block;
+      content: '';
+      height: 36svh;
+    }
+    .chapter[data-scene] .spread {
+      position: sticky;
+      top: 71px;
+    }
+  }
+  @media (max-width: 900px) {
+    .spread {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 44px;
+      min-height: auto;
+      padding: 72px 0 104px;
+      max-width: 640px;
+    }
+    .reel.zoom {
+      transform: scale(calc(0.92 + var(--progress, 1) * 0.08));
+    }
+    .byline img {
+      width: 40px;
+    }
+  }
+</style>
