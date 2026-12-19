@@ -785,7 +785,7 @@ p {
   color: var(--app-accent);
 }
 .app-theme-page main .text-link {
-  color: var(--app-ink);
+  color: var(--card-ink, var(--app-ink));
 }
 .app-hero {
   min-height: calc(100svh - var(--header-height));
