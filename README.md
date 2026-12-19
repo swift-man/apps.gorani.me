@@ -166,6 +166,8 @@ og.webp            1200×630
 - 앱별 강조 문구는 **다국어 콘텐츠 → 제목**, 대표 이미지는 **Hero 이미지**에서 바꿉니다. 홈 노출 순서는 `src/data/app-slugs.ts`를 따릅니다.
 - 작은 화면에서는 고정 구간을 없애고, 동작 줄이기 설정에서는 스크롤 연출을 끕니다. JavaScript가 없어도 앱 링크와 영상 컨트롤을 사용할 수 있습니다.
 
+앱 상세 페이지에는 앱 ID에 따라 이미지 배율 분리, 은하 확대와 시계, 단어 입력과 점수, 책장 넘김 장면이 표시됩니다. **사이트 설정 → 스크롤 애니메이션**을 끄면 홈과 상세 모두 정적으로 표시됩니다. 앱별 홈 쇼케이스의 효과 선택은 상세 장면에 영향을 주지 않습니다. 장면 예시 문구는 `src/components/apps/AppScene.astro`에서 관리합니다.
+
 ## 메인 동영상 설정
 
 Pages CMS의 **사이트 설정 → 메인 동영상**에서 파일 업로드와 외부 링크 중 하나를 선택할 수 있습니다.
@@ -186,7 +188,7 @@ Pages CMS의 **사이트 설정 → 메인 동영상**에서 파일 업로드와
 
 YouTube나 Vimeo의 영상 페이지 주소는 HTML5 `<video>`에서 직접 재생되지 않습니다. 외부 링크는 브라우저가 MP4 파일을 바로 받을 수 있는 HTTPS 주소를 사용해야 합니다. 큰 영상은 저장소 크기에 영향을 주지 않는 외부 미디어 저장소나 CDN 링크를 권장합니다.
 
-코드에서 직접 수정할 때는 `src/data/site.json`의 `homeVideo` 값을 변경합니다.
+코드에서 직접 수정할 때는 `src/data/site.json`의 `homeVideo` 값만 변경합니다. 아래 예시는 전체 파일이 아닙니다.
 
 ```json
 {
@@ -241,7 +243,7 @@ Coming Soon 앱을 출시 상태로 전환하려면:
 
 블로그 경로는 공개 게시물의 `locale`과 `permalink`에서 자동 생성됩니다. `draft: true`인 글은 홈, 목록, 상세 페이지와 RSS에서 제외됩니다.
 
-언어를 새로 추가하려면 `src/config/locales.mjs`에 언어별 날짜·Open Graph·RSS 메타데이터를 추가한 뒤 UI 문자열, 앱 콘텐츠, Markdown 글을 함께 확장해야 합니다. `SUPPORTED_LOCALES`, 정적 라우팅, RSS 및 빌드 검증기는 이 설정에서 지원 언어를 자동으로 가져옵니다.
+언어를 새로 추가하려면 `src/config/locales.mjs`에 언어별 날짜·Open Graph·RSS 메타데이터를 추가한 뒤 UI 문자열, 앱 콘텐츠, Markdown 글, `site.json`의 `slogan`과 `site-schema.ts`, `.pages.yml`의 번역 필드, `AppScene.astro`의 예시 문구를 함께 확장해야 합니다. `SUPPORTED_LOCALES`, 정적 라우팅, RSS 및 빌드 검증기는 이 설정에서 지원 언어를 자동으로 가져옵니다.
 
 ## 개인정보처리방침 수정
 
