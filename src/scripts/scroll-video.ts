@@ -26,11 +26,29 @@ export function setupScrollVideos() {
     let frame = 0;
     let target = -1;
     let manual = false;
+    let seekTimer: number | undefined;
+
+    function clearSeekTimer() {
+      window.clearTimeout(seekTimer);
+      seekTimer = undefined;
+    }
+    function watchSeek() {
+      if (!scene.hasAttribute('data-active') || seekTimer !== undefined) return;
+      seekTimer = window.setTimeout(() => {
+        seekTimer = undefined;
+        if (!player.seeking) return queue();
+        manual = true;
+        sync();
+      }, 5000);
+    }
 
     function paint() {
       frame = 0;
-      if (!scene.hasAttribute('data-active') || player.seeking) return;
+      if (!scene.hasAttribute('data-active')) return;
+      // Finish the current decode before seeking to the newest scroll position.
+      if (player.seeking) return watchSeek();
       const timeline = fullTimeline(player);
+      // Re-check activation: a lost range releases the pin instead of queuing another frame.
       if (!timeline) return sync();
       const { top, height } = scene.getBoundingClientRect();
       const style = getComputedStyle(shell);
@@ -40,10 +58,12 @@ export function setupScrollVideos() {
       const fraction = filmProgress(top, height, viewport, header, pinned);
       const { start, end } = timeline;
       const time = Math.max(start, fraction * end);
-      // Finish the current decode before seeking to the newest scroll position.
       if (time === target) return;
       target = time;
-      if (player.currentTime < start || Math.abs(player.currentTime - time) > edgeTolerance) player.currentTime = time;
+      if (player.currentTime < start || Math.abs(player.currentTime - time) > edgeTolerance) {
+        player.currentTime = time;
+        if (player.seeking) watchSeek();
+      }
     }
     function queue() {
       if (!frame) frame = requestAnimationFrame(paint);
@@ -71,6 +91,7 @@ export function setupScrollVideos() {
         window.addEventListener('resize', queue);
         queue();
       } else {
+        clearSeekTimer();
         window.removeEventListener('scroll', queue);
         window.removeEventListener('resize', queue);
       }
@@ -81,7 +102,11 @@ export function setupScrollVideos() {
     });
     for (const event of ['loadedmetadata', 'durationchange', 'progress', 'canplay', 'loadeddata', 'emptied'])
       player.addEventListener(event, sync);
-    player.addEventListener('seeked', queue);
+    player.addEventListener('seeking', watchSeek);
+    player.addEventListener('seeked', () => {
+      clearSeekTimer();
+      queue();
+    });
     player.addEventListener('error', sync);
     motion.addEventListener('change', sync);
     sync();
