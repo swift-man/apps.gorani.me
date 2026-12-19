@@ -5,22 +5,15 @@ export function filmProgress(top: number, height: number, screenHeight: number, 
   return Math.max(0, Math.min(1, (start - top) / Math.max(1, distance)));
 }
 
-export function canSeek(ranges: TimeRanges, time: number) {
-  for (let i = 0; i < ranges.length; i++) {
-    if (ranges.start(i) <= time && time <= ranges.end(i)) return true;
-  }
-  return false;
-}
+const edgeTolerance = 0.001; // seconds
 
-function hasFullTimeline(player: HTMLVideoElement) {
+function fullTimeline(player: HTMLVideoElement) {
   const { duration, seekable } = player;
-  return (
-    Number.isFinite(duration) &&
-    duration > 0 &&
-    seekable.length === 1 &&
-    seekable.start(0) === 0 &&
-    seekable.end(0) >= duration - 0.001
-  );
+  if (!Number.isFinite(duration) || seekable.length !== 1) return null;
+  const start = Math.max(0, seekable.start(0));
+  const end = duration - edgeTolerance;
+  if (start > edgeTolerance || end <= start || seekable.end(0) < end) return null;
+  return { start, end };
 }
 
 export function setupScrollVideos() {
@@ -36,18 +29,21 @@ export function setupScrollVideos() {
 
     function paint() {
       frame = 0;
-      if (!scene.hasAttribute('data-active') || !Number.isFinite(player.duration) || player.duration <= 0) return;
+      if (!scene.hasAttribute('data-active') || player.seeking) return;
+      const timeline = fullTimeline(player);
+      if (!timeline) return sync();
       const { top, height } = scene.getBoundingClientRect();
       const style = getComputedStyle(shell);
       const pinned = style.position === 'sticky';
       const header = parseFloat(getComputedStyle(scene).getPropertyValue('--header-height')) || 0;
       const viewport = pinned ? shell.getBoundingClientRect().height + header : window.innerHeight;
       const fraction = filmProgress(top, height, viewport, header, pinned);
-      const time = fraction * Math.max(0, player.duration - 0.001);
+      const { start, end } = timeline;
+      const time = Math.max(start, fraction * end);
       // Finish the current decode before seeking to the newest scroll position.
-      if (player.seeking || time === target || !canSeek(player.seekable, time)) return;
+      if (time === target) return;
       target = time;
-      if (Math.abs(player.currentTime - time) > 0.001) player.currentTime = time;
+      if (player.currentTime < start || Math.abs(player.currentTime - time) > edgeTolerance) player.currentTime = time;
     }
     function queue() {
       if (!frame) frame = requestAnimationFrame(paint);
@@ -56,7 +52,7 @@ export function setupScrollVideos() {
       // Keep native controls until the browser can actually seek. Never interrupt manual playback.
       const wasActive = scene.hasAttribute('data-active');
       if (!wasActive && (!player.paused || player.played.length > 0)) manual = true;
-      const active = motion.matches && !manual && !player.error && hasFullTimeline(player);
+      const active = motion.matches && !manual && !player.error && fullTimeline(player) !== null;
       if (wasActive === active) {
         if (active) {
           // A previously clamped seek may now be reachable without another scroll.

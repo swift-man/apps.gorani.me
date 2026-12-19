@@ -49,10 +49,12 @@ test('scrubbing avoids autoplay and loop and renders fallback controls', async (
   expect(tag).not.toMatch(/\s(?:data-home-video|autoplay|loop)\b/);
 });
 
-test('progress retries a pending scroll position without scrolling and waits for seekable media', () => {
+test.each([0, 0.0005, 0.001])('scroll video waits for full coverage and rewinds to start %s', (start) => {
   const media = new EventTarget();
   const motion = Object.assign(new EventTarget(), { matches: true });
   let end = 0;
+  let first = 0;
+  let top = 300;
   const video = Object.assign(media, {
     parentElement: {},
     controls: true,
@@ -65,7 +67,7 @@ test('progress retries a pending scroll position without scrolling and waits for
       get length() {
         return end > 0 ? 1 : 0;
       },
-      start: () => 0,
+      start: () => first,
       end: () => end,
     },
   });
@@ -74,7 +76,7 @@ test('progress retries a pending scroll position without scrolling and waits for
     querySelector: () => video,
     hasAttribute: () => active,
     toggleAttribute: (_: string, value: boolean) => (active = value),
-    getBoundingClientRect: () => ({ top: 300, height: 200 }),
+    getBoundingClientRect: () => ({ top, height: 200 }),
   };
   vi.stubGlobal('document', { querySelectorAll: () => [scene] });
   vi.stubGlobal('window', Object.assign(new EventTarget(), { matchMedia: () => motion, innerHeight: 800 }));
@@ -98,7 +100,12 @@ test('progress retries a pending scroll position without scrolling and waits for
     end = 7;
     notify('progress');
     expect(active).toBe(false);
+    first = 0.002;
     end = 10;
+    notify('progress');
+    expect(active).toBe(false);
+    expect(video.controls).toBe(true);
+    first = start;
     notify('progress');
     expect(active).toBe(true);
     expect(video.currentTime).toBeCloseTo(5, 2);
@@ -107,6 +114,10 @@ test('progress retries a pending scroll position without scrolling and waits for
     expect(video.currentTime).toBe(2);
     notify('progress');
     expect(video.currentTime).toBeCloseTo(5, 2);
+    top = 800;
+    window.dispatchEvent(new Event('scroll'));
+    frames.shift()?.(0);
+    expect(video.currentTime).toBe(start);
     end = 2;
     notify('progress');
     expect(active).toBe(false);
