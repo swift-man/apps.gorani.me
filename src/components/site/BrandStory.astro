@@ -515,10 +515,10 @@ const { scrollMotion, videoZoom, homeVideo, slogan } = siteConfig;
     flex: none;
     width: clamp(52px, 11vw, 96px);
     scroll-snap-align: center;
-    transform: translateY(calc(-8% * var(--travel))) rotate(calc(5deg * (1 - var(--travel))));
+    transform: translateY(calc(-8% * var(--travel))) rotate(calc(var(--tilt, 5deg) * (1 - var(--travel))));
   }
   .panorama .catalog a:nth-child(even) {
-    rotate: -6deg;
+    --tilt: -6deg;
   }
   [data-scene='journey'] .catalog img {
     animation-delay: 0.4s;
