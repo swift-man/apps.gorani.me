@@ -12,11 +12,12 @@ interface Props {
 const { locale } = Astro.props;
 const t = getUI(locale);
 const { scrollMotion, videoZoom, homeVideo, slogan } = siteConfig;
+const film = homeVideo.enabled && homeVideo.scrub;
 ---
 
 <div class="brand-story">
   <section
-    class:list={['overture', { panorama: !homeVideo.enabled }]}
+    class:list={['overture', { film, panorama: !homeVideo.enabled }]}
     data-scene={scrollMotion ? (homeVideo.enabled ? 'hero' : 'journey') : undefined}
   >
     <div class="frame">
@@ -32,22 +33,25 @@ const { scrollMotion, videoZoom, homeVideo, slogan } = siteConfig;
         </div>
       </div>
       {
-        homeVideo.enabled ? (
+        !film && homeVideo.enabled ? (
           <div class:list={['reel', { zoom: videoZoom }]}>
             <HomeVideo video={homeVideo} label={t.highlightVideoLabel} fallbackText={t.homeVideoFallback} />
           </div>
         ) : (
-          <nav class:list={['ribbon', { catalog: apps.length > 4 }]} aria-label={t.appCollectionLabel}>
-            {apps.map((app, i) => (
-              <a href={localizedPath(locale, appPath(app.slug))} style={`--offset:${i - (apps.length - 1) / 2}`}>
-                <img src={app.icon} alt={app.name} width="160" height="160" />
-              </a>
-            ))}
-          </nav>
+          !film && (
+            <nav class:list={['ribbon', { catalog: apps.length > 4 }]} aria-label={t.appCollectionLabel}>
+              {apps.map((app, i) => (
+                <a href={localizedPath(locale, appPath(app.slug))} style={`--offset:${i - (apps.length - 1) / 2}`}>
+                  <img src={app.icon} alt={app.name} width="160" height="160" />
+                </a>
+              ))}
+            </nav>
+          )
         )
       }
     </div>
   </section>
+  {film && <HomeVideo video={homeVideo} label={t.highlightVideoLabel} fallbackText={t.homeVideoFallback} />}
   <section id="collection">
     <h2 class="sr-only">{t.featuredAppsTitle}</h2>
     {
@@ -149,6 +153,10 @@ const { scrollMotion, videoZoom, homeVideo, slogan } = siteConfig;
       color-mix(in srgb, var(--accent) 12%, transparent),
       transparent 68%
     );
+  }
+  .film .frame {
+    min-height: auto;
+    padding-bottom: 2rem;
   }
   .opening {
     text-align: center;

@@ -1,4 +1,6 @@
 ---
+import HomeVideo from '~/components/site/HomeVideo.astro';
+import { resolveHomeVideoSource } from '~/data/site-schema';
 import AppScene from '~/components/apps/AppScene.astro';
 import AppFAQ from '~/components/apps/AppFAQ.astro';
 import AppFeatureGrid from '~/components/apps/AppFeatureGrid.astro';
@@ -73,7 +75,22 @@ const jsonLd = [
   bodyClass={`app-theme-page app-theme--${app.theme}`}
 >
   <AppHero app={app} locale={locale} />
-  <AppScene app={app} locale={locale} motion={siteConfig.scrollMotion} />
+  {
+    app.detailVideo?.enabled ? (
+      <HomeVideo
+        video={{
+          ...app.detailVideo,
+          src: resolveHomeVideoSource(app.detailVideo),
+          poster: app.detailVideo.poster || app.heroImage,
+        }}
+        label={`${app.name}: ${t.appPreviewLabel}`}
+        fallbackText={t.homeVideoFallback}
+        detail
+      />
+    ) : (
+      <AppScene app={app} locale={locale} motion={siteConfig.scrollMotion} />
+    )
+  }
   <section class="section app-intro" data-scene={scene}>
     <div class="shell narrow"><p>{content.longDescription}</p></div>
   </section>
@@ -165,6 +182,10 @@ const jsonLd = [
   </section>
 </SiteLayout>
 
+<script>
+  import { setupScenes } from '~/scripts/scroll-scenes';
+  setupScenes();
+</script>
 <style>
   .app-intro {
     overflow: clip;

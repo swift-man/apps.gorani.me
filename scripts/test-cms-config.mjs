@@ -65,7 +65,7 @@ function assertEditorCoversValue(fields, value, fieldPath) {
   for (const field of fields) {
     const fieldValue = value[field.name];
     const nestedFields = resolveFields(field);
-    if (!nestedFields) continue;
+    if (!nestedFields || (!field.required && fieldValue == null)) continue;
 
     if (Array.isArray(fieldValue)) {
       for (const [index, item] of fieldValue.entries()) {
@@ -81,6 +81,21 @@ const site = JSON.parse(readFileSync('src/data/site.json', 'utf8'));
 assertEditorCoversValue(siteSettings.fields, site, 'src/data/site.json');
 
 const homeVideoField = siteSettings.fields.find((field) => field.name === 'homeVideo');
+const detailVideoField = appCollection.fields.find((field) => field.name === 'detailVideo');
+for (const field of [homeVideoField, detailVideoField]) {
+  const byName = (name) => field.fields.find((entry) => entry.name === name);
+  assert.equal(byName('scrub').type, 'boolean');
+  assert.equal(byName('hold').default, 'medium');
+  assert.deepEqual(
+    byName('hold').options.values.map((item) => item.name),
+    ['off', 'short', 'medium', 'long']
+  );
+  assert.equal(byName('uploadedFile').options.media, 'home_videos');
+  assert.equal(
+    byName('externalUrl').pattern.regex,
+    homeVideoField.fields.find((entry) => entry.name === 'externalUrl').pattern.regex
+  );
+}
 const sourceModeField = homeVideoField.fields.find((field) => field.name === 'sourceMode');
 const uploadedFileField = homeVideoField.fields.find((field) => field.name === 'uploadedFile');
 const externalUrlField = homeVideoField.fields.find((field) => field.name === 'externalUrl');

@@ -21,6 +21,16 @@ const publicFile = (webPath) => path.join('public', webPath.replace(/^\/+/, ''))
 async function validateAppAssets(app, readMetadata = (src) => sharp(publicFile(src)).metadata()) {
   if (app.showcase.video && !app.showcase.externalUrl)
     assert.ok(existsSync(publicFile(app.showcase.video)), `Missing showcase video: ${app.slug} ${app.showcase.video}`);
+  if (app.detailVideo?.enabled && app.detailVideo.sourceMode === 'upload')
+    assert.ok(
+      existsSync(publicFile(app.detailVideo.uploadedFile)),
+      `Missing detail video: ${app.slug} ${app.detailVideo.uploadedFile}`
+    );
+  if (app.detailVideo?.poster) {
+    const poster = publicFile(app.detailVideo.poster);
+    assert.ok(existsSync(poster), `Missing detail poster: ${app.slug} ${poster}`);
+    assert.ok((await sharp(poster).metadata()).format, `Unreadable detail poster: ${app.slug} ${poster}`);
+  }
   const referencedImages = [app.icon, app.heroImage, app.ogImage, ...app.screenshots.map(({ src }) => src)];
   for (const imagePath of referencedImages) {
     assert.ok(existsSync(publicFile(imagePath)), `Missing app image: ${imagePath}`);

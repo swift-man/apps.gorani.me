@@ -70,6 +70,55 @@ const optionalPublicPath = emptyStringWhenMissing(
     }, 'Poster must be a URL-safe root-relative image path')
 );
 
+export const videoSchema = z
+  .object({
+    scrub: z
+      .boolean()
+      .nullish()
+      .transform((value) => value ?? false),
+    hold: z
+      .enum(['off', 'short', 'medium', 'long'])
+      .nullish()
+      .transform((value) => value ?? 'medium'),
+    enabled: z.boolean(),
+    sourceMode: z.enum(HOME_VIDEO_SOURCE_MODES),
+    uploadedFile: optionalLocalVideoPath,
+    externalUrl: optionalHttpsUrl,
+    poster: optionalPublicPath,
+    autoplay: z.boolean(),
+    muted: z.boolean(),
+    loop: z.boolean(),
+    controls: z.boolean(),
+  })
+  .strict()
+  .superRefine((homeVideo, context) => {
+    const selectedSource = resolveHomeVideoSource(homeVideo);
+
+    if (homeVideo.enabled && selectedSource === '') {
+      context.addIssue({
+        code: 'custom',
+        path: [homeVideo.sourceMode === 'upload' ? 'uploadedFile' : 'externalUrl'],
+        message: `Enabled video requires a ${homeVideo.sourceMode} source`,
+      });
+    }
+
+    if (homeVideo.enabled && !homeVideo.scrub && homeVideo.autoplay && !homeVideo.muted) {
+      context.addIssue({
+        code: 'custom',
+        path: ['muted'],
+        message: 'Autoplay video must be muted for browser compatibility',
+      });
+    }
+
+    if (homeVideo.enabled && !homeVideo.scrub && !homeVideo.autoplay && !homeVideo.controls) {
+      context.addIssue({
+        code: 'custom',
+        path: ['controls'],
+        message: 'Enabled video requires autoplay or playback controls',
+      });
+    }
+  });
+
 export const siteContentSchema = z
   .object({
     scrollMotion: z.boolean(),
@@ -82,53 +131,15 @@ export const siteContentSchema = z
         >
       )
       .strict(),
-    homeVideo: z
-      .object({
-        enabled: z.boolean(),
-        sourceMode: z.enum(HOME_VIDEO_SOURCE_MODES),
-        uploadedFile: optionalLocalVideoPath,
-        externalUrl: optionalHttpsUrl,
-        poster: optionalPublicPath,
-        autoplay: z.boolean(),
-        muted: z.boolean(),
-        loop: z.boolean(),
-        controls: z.boolean(),
-      })
-      .strict(),
+    homeVideo: videoSchema,
   })
-  .strict()
-  .superRefine(({ homeVideo }, context) => {
-    const selectedSource = resolveHomeVideoSource(homeVideo);
-
-    if (homeVideo.enabled && selectedSource === '') {
-      context.addIssue({
-        code: 'custom',
-        path: ['homeVideo', homeVideo.sourceMode === 'upload' ? 'uploadedFile' : 'externalUrl'],
-        message: `Enabled home video requires a ${homeVideo.sourceMode} source`,
-      });
-    }
-
-    if (homeVideo.enabled && homeVideo.autoplay && !homeVideo.muted) {
-      context.addIssue({
-        code: 'custom',
-        path: ['homeVideo', 'muted'],
-        message: 'Autoplay home video must be muted for browser compatibility',
-      });
-    }
-
-    if (homeVideo.enabled && !homeVideo.autoplay && !homeVideo.controls) {
-      context.addIssue({
-        code: 'custom',
-        path: ['homeVideo', 'controls'],
-        message: 'Enabled home video requires autoplay or playback controls',
-      });
-    }
-  });
+  .strict();
 
 export type SiteContent = z.infer<typeof siteContentSchema>;
 export type HomeVideo = SiteContent['homeVideo'];
 
-export function resolveHomeVideoSource(homeVideo: Pick<HomeVideo, 'sourceMode' | 'uploadedFile' | 'externalUrl'>) {
+type VideoSource = { sourceMode: (typeof HOME_VIDEO_SOURCE_MODES)[number]; uploadedFile: string; externalUrl: string };
+export function resolveHomeVideoSource(homeVideo: VideoSource) {
   return homeVideo.sourceMode === 'upload' ? homeVideo.uploadedFile : homeVideo.externalUrl;
 }
 
