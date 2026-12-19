@@ -29,7 +29,7 @@ const detailLabel = actionLabel ?? t.learnMore;
     <img src={app.icon} width="112" height="112" alt="" loading="lazy" />
     <div>
       <PlatformBadge platform={app.platform} />{
-        app.status === 'coming-soon' && <span class="status-inline">{t.comingSoon}</span>
+        !featured && app.status === 'coming-soon' && <span class="status-inline">{t.comingSoon}</span>
       }
     </div>
   </div>

@@ -12,8 +12,8 @@ const t = getUI(locale);
 ---
 
 <SiteLayout locale={locale} pagePath="apps" title={`${t.appsTitle} — Gorani Apps`} description={t.appsDescription}>
-  <section class="page-hero compact">
-    <div class="shell"><p class="eyebrow">Gorani Apps</p><h1>{t.appsTitle}</h1><p>{t.appsDescription}</p></div>
+  <section class="directory-title">
+    <div class="shell"><h1>{t.appsTitle}</h1><p>{t.appsDescription}</p></div>
   </section>
   <section class="section apps-directory">
     <div class="shell">
@@ -24,7 +24,7 @@ const t = getUI(locale);
         <button type="button" data-filter="tv" aria-pressed="false">Apple TV</button>
       </div>
       <div class="app-grid directory-grid" data-app-grid>
-        {apps.map((app) => <AppCard app={app} locale={locale} />)}
+        {apps.map((app) => <AppCard app={app} locale={locale} featured />)}
       </div>
       <p class="empty-state" hidden data-empty-state>{t.noApps}</p>
     </div>

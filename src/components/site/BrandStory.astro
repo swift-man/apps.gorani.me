@@ -271,8 +271,10 @@ const film = homeVideo.enabled && homeVideo.scrub;
     align-items: center;
     gap: 16px;
   }
-  .copy :global(.store-button-overline) {
-    opacity: 1;
+  .copy :global(.store-button) {
+    background: transparent;
+    color: inherit;
+    border: 1px solid;
   }
   .copy :global(.store-button:hover) {
     text-decoration: underline;
