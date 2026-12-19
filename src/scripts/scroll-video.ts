@@ -12,6 +12,17 @@ export function canSeek(ranges: TimeRanges, time: number) {
   return false;
 }
 
+function hasFullTimeline(player: HTMLVideoElement) {
+  const { duration, seekable } = player;
+  return (
+    Number.isFinite(duration) &&
+    duration > 0 &&
+    seekable.length === 1 &&
+    seekable.start(0) === 0 &&
+    seekable.end(0) >= duration - 0.001
+  );
+}
+
 export function setupScrollVideos() {
   const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
   for (const scene of document.querySelectorAll<HTMLElement>('[data-scrub]')) {
@@ -43,14 +54,10 @@ export function setupScrollVideos() {
     }
     function sync(event?: Event) {
       // Keep native controls until the browser can actually seek. Never interrupt manual playback.
-      const active =
-        motion.matches &&
-        !manual &&
-        !player.error &&
-        Number.isFinite(player.duration) &&
-        player.duration > 0 &&
-        player.seekable.length > 0;
-      if (scene.hasAttribute('data-active') === active) {
+      const wasActive = scene.hasAttribute('data-active');
+      if (!wasActive && (!player.paused || player.played.length > 0)) manual = true;
+      const active = motion.matches && !manual && !player.error && hasFullTimeline(player);
+      if (wasActive === active) {
         if (active) {
           // A previously clamped seek may now be reachable without another scroll.
           if (event?.type === 'progress' && Math.abs(player.currentTime - target) > 0.01) target = -1;

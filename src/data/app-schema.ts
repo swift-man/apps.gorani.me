@@ -111,13 +111,13 @@ export const appSchema = z
         value && typeof value === 'object' && !Array.isArray(value)
           ? {
               enabled: false,
-              scrub: true,
               sourceMode: 'upload',
               autoplay: false,
               muted: true,
               loop: false,
               controls: true,
               ...value,
+              scrub: 'scrub' in value ? (value.scrub ?? true) : true,
             }
           : value,
       videoSchema.nullish()
