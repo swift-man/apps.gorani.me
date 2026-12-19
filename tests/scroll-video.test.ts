@@ -79,7 +79,10 @@ test.each([0, 0.0005, 0.001])('scroll video waits for full coverage and rewinds 
     getBoundingClientRect: () => ({ top, height: 200 }),
   };
   vi.stubGlobal('document', { querySelectorAll: () => [scene] });
-  vi.stubGlobal('window', Object.assign(new EventTarget(), { matchMedia: () => motion, innerHeight: 800 }));
+  vi.stubGlobal(
+    'window',
+    Object.assign(new EventTarget(), { matchMedia: () => motion, innerHeight: 800, clearTimeout })
+  );
   vi.stubGlobal('getComputedStyle', () => ({ getPropertyValue: () => '0px', position: 'relative' }));
   const frames: FrameRequestCallback[] = [];
   vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => frames.push(cb));
@@ -131,6 +134,55 @@ test.each([0, 0.0005, 0.001])('scroll video waits for full coverage and rewinds 
     expect(video.controls).toBe(true);
   } finally {
     vi.unstubAllGlobals();
+  }
+});
+
+test('a stalled seek restores manual controls and completed seeks cancel the timeout', () => {
+  vi.useFakeTimers();
+  let active = false;
+  const video = Object.assign(new EventTarget(), {
+    parentElement: {},
+    paused: true,
+    played: { length: 0 },
+    pause: vi.fn(),
+    duration: 10,
+    controls: true,
+    seeking: true,
+    seekable: { length: 1, start: () => 0, end: () => 10 },
+  });
+  const scene = {
+    querySelector: () => video,
+    hasAttribute: () => active,
+    toggleAttribute: (_: string, value: boolean) => (active = value),
+  };
+  vi.stubGlobal('document', { querySelectorAll: () => [scene] });
+  vi.stubGlobal('requestAnimationFrame', () => 1);
+  vi.stubGlobal(
+    'window',
+    Object.assign(new EventTarget(), {
+      matchMedia: () => Object.assign(new EventTarget(), { matches: true }),
+      setTimeout,
+      clearTimeout,
+    })
+  );
+  try {
+    setupScrollVideos();
+    video.dispatchEvent(new Event('seeking'));
+    vi.advanceTimersByTime(4000);
+    video.seeking = false;
+    video.dispatchEvent(new Event('seeked'));
+    expect(vi.getTimerCount()).toBe(0);
+    video.seeking = true;
+    video.dispatchEvent(new Event('seeking'));
+    vi.advanceTimersByTime(4999);
+    expect(active).toBe(true);
+    vi.advanceTimersByTime(1);
+    video.dispatchEvent(new Event('progress'));
+    expect(active).toBe(false);
+    expect(video.controls).toBe(true);
+  } finally {
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
   }
 });
 
