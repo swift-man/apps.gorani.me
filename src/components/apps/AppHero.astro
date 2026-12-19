@@ -62,6 +62,22 @@ const t = getUI(locale);
     </div>
   </div>
 </section>
+<script>
+  const hero = document.querySelector<HTMLElement>('.launch[data-scene] .app-hero');
+  if (hero) {
+    const launch = hero.parentElement!;
+    const header = document.querySelector('.site-header');
+    const fit = () => {
+      const available = window.innerHeight - (header?.getBoundingClientRect().height ?? 0);
+      launch.toggleAttribute('data-overflow', hero.offsetHeight > Math.ceil(available));
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(hero, { box: 'border-box' });
+    if (header) observer.observe(header);
+    window.addEventListener('resize', fit);
+  }
+</script>
 <style>
   .launch {
     overflow: clip;
@@ -139,15 +155,20 @@ const t = getUI(locale);
     }
   }
   @media (min-width: 1021px) and (min-height: 700px) and (prefers-reduced-motion: no-preference) {
-    :global(html[data-scripting]) .launch[data-scene]::after {
+    :global(html[data-scripting]) .launch[data-scene]:not([data-overflow])::after {
       content: '';
       display: block;
       height: 85svh;
     }
-    :global(html[data-scripting]) .launch[data-scene] .app-hero {
+    .app-hero {
+      padding: 48px 0;
+    }
+    :global(html[data-scripting]) .launch[data-scene]:not([data-overflow]) .app-hero {
       position: sticky;
       top: var(--header-height);
-      padding: 48px 0;
+    }
+    .app-hero-copy > :is(.app-hero-icon, .app-hero-meta, .eyebrow, h1, .app-hero-description) {
+      margin-bottom: clamp(12px, 2svh, 22px);
     }
     .app-hero-icon {
       width: min(12svh, 96px);
