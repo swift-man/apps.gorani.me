@@ -45,6 +45,7 @@
   "ogImage": "/images/apps/answer-by-chance/og.webp",
   "appStoreUrl": null,
   "status": "coming-soon",
+  "showcase": { "effect": "tilt", "backdrop": "theme", "video": "", "externalUrl": "" },
   "theme": "answerbychance",
   "appleServices": [],
   "privacyStatus": "pending",

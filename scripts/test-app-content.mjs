@@ -18,6 +18,8 @@ const ogImageSize = { width: 1200, height: 630 };
 const publicFile = (webPath) => path.join('public', webPath.replace(/^\/+/, ''));
 
 async function validateAppAssets(app) {
+  if (app.showcase.video && !app.showcase.externalUrl)
+    assert.ok(existsSync(publicFile(app.showcase.video)), 'Missing showcase video');
   const referencedImages = [app.icon, app.heroImage, app.ogImage, ...app.screenshots.map(({ src }) => src)];
   for (const imagePath of referencedImages) {
     assert.ok(existsSync(publicFile(imagePath)), `Missing app image: ${imagePath}`);
@@ -53,6 +55,24 @@ try {
 
   const baseApp = appFixtures[0].value;
   const invalidCases = [
+    {
+      name: 'unsafe video',
+      mutate(app) {
+        app.showcase.video = '/videos/../file.mp4';
+      },
+    },
+    {
+      name: 'unknown motion',
+      mutate(app) {
+        app.showcase.effect = 'spin';
+      },
+    },
+    {
+      name: 'embedded page',
+      mutate(app) {
+        app.showcase.externalUrl = 'https://youtu.be/abc';
+      },
+    },
     {
       name: 'released app without App Store URL',
       mutate(app) {
@@ -102,6 +122,13 @@ try {
     );
   }
 
+  const missingVideo = parseApp(structuredClone(baseApp), 'missing video case');
+  missingVideo.showcase.video = '/videos/missing-test-fixture.mp4';
+  missingVideo.showcase.externalUrl = '';
+  await assert.rejects(() => validateAppAssets(missingVideo), /Missing showcase video/);
+  missingVideo.showcase.externalUrl = 'https://example.com/test.mp4';
+  await validateAppAssets(missingVideo);
+
   const missingAssetApp = parseApp(structuredClone(baseApp), 'missing asset case');
   missingAssetApp.heroImage = `/images/apps/${missingAssetApp.slug}/missing.webp`;
   await assert.rejects(() => validateAppAssets(missingAssetApp), /Missing app image/);
@@ -118,7 +145,7 @@ try {
   assert.equal(apps.length, appFiles.length, 'The app catalog must load every configured JSON file');
 
   console.log(
-    `App content validation passed: ${appFiles.length} valid files, ${invalidCases.length} schema failures, and 3 asset failures.`
+    `App content validation passed: ${appFiles.length} valid files, ${invalidCases.length} schema failures, and 4 asset failures.`
   );
 } finally {
   await server.close();

@@ -45,6 +45,7 @@
   "ogImage": "/images/apps/andromeda-17k/og.webp",
   "appStoreUrl": "https://apps.apple.com/app/id6786789129",
   "status": "released",
+  "showcase": { "effect": "zoom", "backdrop": "theme", "video": "", "externalUrl": "" },
   "theme": "andromeda",
   "appleServices": ["MusicKit"],
   "privacyStatus": "published",

@@ -1,6 +1,7 @@
 import { z } from 'astro/zod';
 
 import { SUPPORTED_LOCALES, type Locale } from '~/config/site';
+import { optionalLocalVideoPath, optionalHttpsUrl } from './site-schema';
 import { APP_SLUGS } from './app-slugs';
 
 export const APP_STATUSES = ['released', 'coming-soon'] as const;
@@ -95,6 +96,14 @@ export const appSchema = z
         .nullable()
     ),
     status: z.enum(APP_STATUSES),
+    showcase: z
+      .object({
+        effect: z.enum(['zoom', 'rise', 'tilt', 'still']),
+        backdrop: z.enum(['theme', 'paper', 'night']),
+        video: optionalLocalVideoPath,
+        externalUrl: optionalHttpsUrl,
+      })
+      .strict(),
     theme: z.enum(APP_THEMES),
     appleServices: z.array(z.enum(APPLE_SERVICES)),
     privacyStatus: z.enum(PRIVACY_STATUSES),

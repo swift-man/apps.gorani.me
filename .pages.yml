@@ -146,6 +146,18 @@ content:
     path: src/data/site.json
     format: json
     fields:
+      - name: scrollMotion
+        label: 스크롤 애니메이션
+        type: boolean
+        required: true
+      - name: videoZoom
+        label: 메인 영상 확대 효과
+        type: boolean
+        required: true
+      - name: slogan
+        label: 브랜드 슬로건
+        component: localized_label
+        required: true
       - name: homeVideo
         label: 메인 동영상
         type: object
@@ -284,6 +296,38 @@ content:
               label: 공개
             - name: pending
               label: 검토 중
+      - name: showcase
+        label: 홈 쇼케이스
+        type: object
+        required: true
+        description: 강조 문구는 다국어 콘텐츠의 제목, 이미지는 Hero 이미지를 사용합니다.
+        fields:
+          - name: effect
+            label: 연출 (확대 / 상승 / 회전 / 정지)
+            type: select
+            required: true
+            options:
+              values: [zoom, rise, tilt, still]
+          - name: backdrop
+            label: 배경 (앱 테마 / 밝은 종이 / 밤)
+            type: select
+            required: true
+            options:
+              values: [theme, paper, night]
+          - name: video
+            label: 쇼케이스 MP4 (선택)
+            type: file
+            options:
+              media: home_videos
+              categories: [video]
+              extensions: [mp4]
+              rename: safe
+          - name: externalUrl
+            label: 외부 MP4 직접 링크 (업로드 파일보다 우선)
+            type: string
+            pattern:
+              regex: '^(https://.+)?$'
+              message: HTTPS 주소를 입력하세요.
       - name: theme
         label: 앱 테마
         type: select
