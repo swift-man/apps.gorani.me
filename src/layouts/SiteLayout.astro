@@ -65,6 +65,16 @@ const {
     {jsonLd && <JsonLd data={jsonLd} />}
     <script is:inline>
       (() => {
+        const root = document.documentElement;
+        root.dataset.scripting = 'pending';
+        // Deferred modules run before DOMContentLoaded. Release sticky spacers if initialization failed.
+        document.addEventListener(
+          'DOMContentLoaded',
+          () => {
+            if (root.dataset.scripting === 'pending') delete root.dataset.scripting;
+          },
+          { once: true }
+        );
         let saved = null;
         try {
           saved = localStorage.getItem('gorani-apps-theme');

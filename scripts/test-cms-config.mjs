@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 
+import { createServer } from 'vite';
 import yaml from 'js-yaml';
 
 import { LOCALE_METADATA } from '../src/config/locales.mjs';
@@ -15,8 +16,9 @@ const siteImageMedia = config.media?.find((entry) => entry.name === 'site_images
 
 assert.equal(appCollection?.type, 'collection');
 assert.equal(appCollection?.path, 'src/data/apps');
+assert.equal(appCollection?.filename, '{fields.slug}.json');
 assert.equal(appCollection?.format, 'json');
-assert.deepEqual(appCollection?.operations, { create: false, rename: false, delete: false });
+assert.deepEqual(appCollection?.operations, { create: true, rename: false, delete: false });
 assert.deepEqual(appCollection?.view?.sort, ['name']);
 assert.deepEqual(appCollection?.view?.default, { sort: 'name', order: 'asc' });
 assert.equal(config.settings?.content?.merge, true);
@@ -53,9 +55,10 @@ function resolveFields(field) {
 
 function assertEditorCoversValue(fields, value, fieldPath) {
   assert.ok(Array.isArray(fields), `${fieldPath} must define editor fields`);
+  // Pages CMS omits optional fields that have never been set on new entries.
   assert.deepEqual(
     new Set(Object.keys(value)),
-    new Set(fields.map((field) => field.name)),
+    new Set(fields.filter((field) => field.required || field.name in value).map((field) => field.name)),
     `${fieldPath} fields must match the Pages CMS editor schema`
   );
 
@@ -92,12 +95,66 @@ assert.deepEqual(uploadedFileField?.options?.categories, ['video']);
 assert.deepEqual(uploadedFileField?.options?.extensions, ['mp4']);
 assert.equal(uploadedFileField?.options?.rename, 'safe');
 assert.equal(externalUrlField?.type, 'string');
-assert.equal(externalUrlField?.pattern?.regex, '^(https://.+)?$');
+const server = await createServer({
+  appType: 'custom',
+  logLevel: 'silent',
+  server: { middlewareMode: true, watch: null },
+});
+try {
+  const { optionalHttpsUrl } = await server.ssrLoadModule('/src/data/site-schema.ts');
+  const videoPattern = new RegExp(externalUrlField.pattern.regex);
+  for (const url of [
+    '',
+    'https://cdn.example.org/video.mp4',
+    'https://player.vimeo.com/progressive_redirect/playback/123',
+  ]) {
+    assert.ok(videoPattern.test(url), url);
+    assert.ok(optionalHttpsUrl.safeParse(url).success, url);
+  }
+  for (const url of [
+    'https://youtu.be/abc',
+    'https://www.youtube.com/watch?v=abc',
+    'https://vimeo.com/123',
+    'https://player.vimeo.com/video/123',
+    'https://cdn.example.org/my video.mp4',
+    'https://cdn.example.org/a\\b.mp4',
+    'https:foo',
+  ]) {
+    assert.ok(!videoPattern.test(url), url);
+    assert.ok(!optionalHttpsUrl.safeParse(url).success, url);
+  }
+} finally {
+  await server.close();
+}
 assert.equal(posterField?.type, 'image');
 assert.equal(posterField?.options?.media, 'site_images');
 assert.deepEqual(posterField?.options?.extensions, ['avif', 'gif', 'jpeg', 'jpg', 'png', 'svg', 'webp']);
 assert.equal(posterField?.options?.rename, 'safe');
 
+const slugPattern = new RegExp(appCollection.fields.find((field) => field.name === 'slug').pattern.regex);
+for (const slug of [
+  'apps',
+  'updates',
+  'support',
+  'privacy',
+  'blog',
+  '404',
+  'index',
+  'images',
+  'videos',
+  ...Object.keys(LOCALE_METADATA),
+])
+  assert.ok(!slugPattern.test(slug));
+assert.ok(slugPattern.test('blog-reader'));
+const showcase = appCollection.fields.find((field) => field.name === 'showcase');
+assert.deepEqual(
+  showcase.fields.map((field) => field.name),
+  ['order', 'effect', 'backdrop', 'video', 'externalUrl']
+);
+assert.deepEqual(
+  showcase.fields.find((field) => field.name === 'externalUrl').pattern.regex,
+  externalUrlField.pattern.regex
+);
 const contentField = appCollection.fields.find((field) => field.name === 'content');
 assert.deepEqual(
   new Set(contentField.fields.map((field) => field.name)),
@@ -107,7 +164,6 @@ assert.deepEqual(
 
 for (const filename of appFiles) {
   const app = JSON.parse(readFileSync(path.join('src/data/apps', filename), 'utf8'));
-  assert.equal(app.slug, filename.replace(/\.json$/, ''), `${filename} slug must match its filename`);
   assertEditorCoversValue(appCollection.fields, app, filename);
   assert.deepEqual(
     new Set(Object.keys(app.content)),

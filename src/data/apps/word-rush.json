@@ -45,6 +45,7 @@
   "ogImage": "/images/apps/word-rush/og.webp",
   "appStoreUrl": "https://apps.apple.com/app/id6778007028",
   "status": "released",
+  "showcase": { "order": 30, "effect": "rise", "backdrop": "theme", "video": "", "externalUrl": "" },
   "theme": "wordrush",
   "appleServices": ["Game Center"],
   "privacyStatus": "published",

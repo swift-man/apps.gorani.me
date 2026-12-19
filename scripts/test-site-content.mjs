@@ -5,7 +5,21 @@ import path from 'node:path';
 import sharp from 'sharp';
 import { createServer } from 'vite';
 
-const siteSource = JSON.parse(readFileSync('src/data/site.json', 'utf8'));
+const actual = JSON.parse(readFileSync('src/data/site.json', 'utf8'));
+const siteSource = {
+  ...actual,
+  homeVideo: {
+    enabled: false,
+    sourceMode: 'upload',
+    uploadedFile: '/videos/home-hero.mp4',
+    externalUrl: '',
+    poster: '/og-gorani.webp',
+    autoplay: true,
+    muted: true,
+    controls: true,
+    loop: true,
+  },
+};
 const publicFile = (webPath) => path.join('public', webPath.replace(/^\/+/, ''));
 
 function createVideoDouble({ autoplay = true, controls = false, playResult = Promise.resolve() } = {}) {
@@ -68,10 +82,10 @@ const server = await createServer({
 try {
   const { parseSiteContent, resolveHomeVideoSource } = await server.ssrLoadModule('/src/data/site-schema.ts');
   const { applyHomeVideoPreference, setupHomeVideos } = await server.ssrLoadModule('/src/scripts/home-video.ts');
-  const site = parseSiteContent(siteSource, 'src/data/site.json');
+  await validateSiteAssets(parseSiteContent(actual, 'src/data/site.json'));
+  const site = parseSiteContent(siteSource, 'upload fixture');
 
   assert.equal(resolveHomeVideoSource(site.homeVideo), site.homeVideo.uploadedFile);
-  await validateSiteAssets(site);
 
   const externalSite = structuredClone(siteSource);
   externalSite.homeVideo.enabled = true;

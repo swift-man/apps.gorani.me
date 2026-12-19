@@ -1,3 +1,4 @@
+import { LOCALE_METADATA } from '../config/locales.mjs';
 import { z } from 'astro/zod';
 
 export const HOME_VIDEO_SOURCE_MODES = ['upload', 'external'] as const;
@@ -22,7 +23,7 @@ function isKnownVideoPageUrl(url: URL): boolean {
 const emptyStringWhenMissing = <Schema extends z.ZodType<string>>(schema: Schema) =>
   z.preprocess((value) => (value === null || value === undefined ? '' : value), schema);
 
-const optionalLocalVideoPath = emptyStringWhenMissing(
+export const optionalLocalVideoPath = emptyStringWhenMissing(
   z
     .string()
     .trim()
@@ -32,12 +33,13 @@ const optionalLocalVideoPath = emptyStringWhenMissing(
     }, 'Uploaded video must be a URL-safe MP4 filename inside /videos/')
 );
 
-const optionalHttpsUrl = emptyStringWhenMissing(
+export const optionalHttpsUrl = emptyStringWhenMissing(
   z
     .string()
     .trim()
     .refine((value) => {
       if (value === '') return true;
+      if (!/^https:\/\/[^/\\\s]/i.test(value) || /[\\\s]/.test(value)) return false;
       try {
         const url = new URL(value);
         return url.protocol === 'https:' && !isKnownVideoPageUrl(url);
@@ -70,6 +72,16 @@ const optionalPublicPath = emptyStringWhenMissing(
 
 export const siteContentSchema = z
   .object({
+    scrollMotion: z.boolean(),
+    videoZoom: z.boolean(),
+    slogan: z
+      .object(
+        Object.fromEntries(Object.keys(LOCALE_METADATA).map((locale) => [locale, z.string().trim().min(1)])) as Record<
+          keyof typeof LOCALE_METADATA,
+          z.ZodString
+        >
+      )
+      .strict(),
     homeVideo: z
       .object({
         enabled: z.boolean(),

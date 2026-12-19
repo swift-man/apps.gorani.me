@@ -1,5 +1,5 @@
 import type { Locale } from '~/config/site';
-import type { AppSlug } from './app-slugs';
+import { APP_SLUGS, type AppSlug } from './app-slugs';
 
 export interface PrivacyCopy {
   intro: string;
@@ -189,4 +189,7 @@ export const privacyPolicies: AppPrivacyPolicy[] = [
   },
 ];
 
+for (const policy of privacyPolicies) {
+  if (!APP_SLUGS.includes(policy.appSlug)) throw new Error(`Unknown app in privacy policies: ${policy.appSlug}`);
+}
 export const getPrivacyPolicy = (appSlug: string) => privacyPolicies.find((policy) => policy.appSlug === appSlug);

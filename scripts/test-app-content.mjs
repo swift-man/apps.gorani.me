@@ -17,7 +17,9 @@ const appFixtures = appFiles.map((filename) => ({
 const ogImageSize = { width: 1200, height: 630 };
 const publicFile = (webPath) => path.join('public', webPath.replace(/^\/+/, ''));
 
-async function validateAppAssets(app) {
+async function validateAppAssets(app, readMetadata = (src) => sharp(publicFile(src)).metadata()) {
+  if (app.showcase.video && !app.showcase.externalUrl)
+    assert.ok(existsSync(publicFile(app.showcase.video)), `Missing showcase video: ${app.slug} ${app.showcase.video}`);
   const referencedImages = [app.icon, app.heroImage, app.ogImage, ...app.screenshots.map(({ src }) => src)];
   for (const imagePath of referencedImages) {
     assert.ok(existsSync(publicFile(imagePath)), `Missing app image: ${imagePath}`);
@@ -29,7 +31,7 @@ async function validateAppAssets(app) {
     ...app.screenshots.map(({ src, width, height }) => ({ src, width, height })),
   ];
   for (const image of dimensionedImages) {
-    const metadata = await sharp(publicFile(image.src)).metadata();
+    const metadata = await readMetadata(image.src);
     assert.equal(metadata.width, image.width, `${image.src} width must match its JSON value`);
     assert.equal(metadata.height, image.height, `${image.src} height must match its JSON value`);
   }
@@ -45,14 +47,47 @@ const server = await createServer({
 try {
   const { parseApp } = await server.ssrLoadModule('/src/data/app-schema.ts');
 
+  const { apps, parseAppFile } = await server.ssrLoadModule('/src/data/apps.ts');
   for (const fixture of appFixtures) {
-    const app = parseApp(fixture.value, fixture.filename);
-    assert.equal(app.slug, fixture.value.slug);
+    const app = parseAppFile(fixture.value, fixture.filename);
+    assert.equal(app.slug, fixture.filename.slice(0, -5));
+    assert.equal(parseAppFile({ ...fixture.value, slug: 'edited-slug' }, fixture.filename).slug, app.slug);
+    fixture.value.slug = app.slug;
     await validateAppAssets(app);
   }
 
   const baseApp = appFixtures[0].value;
+  const withOrder = (order) =>
+    parseApp({ ...baseApp, showcase: { ...baseApp.showcase, order } }, 'home order').showcase.order;
+  assert.equal(withOrder(1.5), 1.5);
+  assert.equal(withOrder(0), 0);
+  assert.equal(withOrder(null), 999);
+  assert.throws(() => withOrder(-1), TypeError);
   const invalidCases = [
+    {
+      name: 'relative https video',
+      mutate(app) {
+        app.showcase.externalUrl = 'https:cdn.example.com/video.mp4';
+      },
+    },
+    {
+      name: 'unsafe video',
+      mutate(app) {
+        app.showcase.video = '/videos/../file.mp4';
+      },
+    },
+    {
+      name: 'unknown motion',
+      mutate(app) {
+        app.showcase.effect = 'spin';
+      },
+    },
+    {
+      name: 'embedded page',
+      mutate(app) {
+        app.showcase.externalUrl = 'https://youtu.be/abc';
+      },
+    },
     {
       name: 'released app without App Store URL',
       mutate(app) {
@@ -102,6 +137,13 @@ try {
     );
   }
 
+  const missingVideo = parseApp(structuredClone(baseApp), 'missing video case');
+  missingVideo.showcase.video = '/videos/missing-test-fixture.mp4';
+  missingVideo.showcase.externalUrl = '';
+  await assert.rejects(() => validateAppAssets(missingVideo), /Missing showcase video/);
+  missingVideo.showcase.externalUrl = 'https://example.com/test.mp4';
+  await validateAppAssets(missingVideo);
+
   const missingAssetApp = parseApp(structuredClone(baseApp), 'missing asset case');
   missingAssetApp.heroImage = `/images/apps/${missingAssetApp.slug}/missing.webp`;
   await assert.rejects(() => validateAppAssets(missingAssetApp), /Missing app image/);
@@ -111,14 +153,18 @@ try {
   await assert.rejects(() => validateAppAssets(incorrectDimensionsApp), /width must match its JSON value/);
 
   const incorrectOgImageApp = parseApp(structuredClone(baseApp), 'incorrect OG image case');
-  incorrectOgImageApp.ogImage = incorrectOgImageApp.heroImage;
-  await assert.rejects(() => validateAppAssets(incorrectOgImageApp), /width must match its JSON value/);
+  await assert.rejects(
+    () =>
+      validateAppAssets(incorrectOgImageApp, (src) =>
+        src === incorrectOgImageApp.ogImage ? { ...ogImageSize, width: 1199 } : sharp(publicFile(src)).metadata()
+      ),
+    /width must match its JSON value/
+  );
 
-  const { apps } = await server.ssrLoadModule('/src/data/apps.ts');
   assert.equal(apps.length, appFiles.length, 'The app catalog must load every configured JSON file');
 
   console.log(
-    `App content validation passed: ${appFiles.length} valid files, ${invalidCases.length} schema failures, and 3 asset failures.`
+    `App content validation passed: ${appFiles.length} valid files, ${invalidCases.length} schema failures, and 4 asset failures.`
   );
 } finally {
   await server.close();

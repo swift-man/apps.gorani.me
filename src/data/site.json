@@ -1,4 +1,11 @@
 {
+  "scrollMotion": true,
+  "videoZoom": true,
+  "slogan": {
+    "ko": "Apple 플랫폼을 위한 작고 유용한 앱",
+    "en": "Small, useful apps for Apple platforms",
+    "ja": "Appleのための、小さくて便利なアプリ"
+  },
   "homeVideo": {
     "enabled": false,
     "sourceMode": "upload",

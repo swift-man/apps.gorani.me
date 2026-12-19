@@ -1,0 +1,535 @@
+---
+import { siteConfig, type Locale } from '~/config/site';
+import { featuredApps as apps } from '~/data/apps';
+import { getUI } from '~/data/i18n';
+import { appPath, localizedPath } from '~/utils/site';
+import Horizon from './Horizon.astro';
+import HomeVideo from './HomeVideo.astro';
+import AppStoreButton from '../apps/AppStoreButton.astro';
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = getUI(locale);
+const { scrollMotion, videoZoom, homeVideo, slogan } = siteConfig;
+---
+
+<div class="brand-story">
+  <section
+    class:list={['overture', { panorama: !homeVideo.enabled }]}
+    data-scene={scrollMotion ? (homeVideo.enabled ? 'hero' : 'journey') : undefined}
+  >
+    <div class="frame">
+      {!homeVideo.enabled && <Horizon />}
+      <div class="shell opening">
+        <p class="eyebrow">{t.heroEyebrow}</p>
+        <h1>{siteConfig.siteName}</h1>
+        <p class="slogan">{slogan[locale]}</p>
+        <p class="sr-only">{t.heroDescription}</p>
+        <div class="button-row">
+          <a class="primary-button" href="#collection">{t.browseApps} <span aria-hidden="true">↓</span></a>
+          <a class="secondary-button" href={localizedPath(locale, 'updates')}>{t.latestUpdates}</a>
+        </div>
+      </div>
+      {
+        homeVideo.enabled ? (
+          <div class:list={['reel', { zoom: videoZoom }]}>
+            <HomeVideo video={homeVideo} label={t.highlightVideoLabel} fallbackText={t.homeVideoFallback} />
+          </div>
+        ) : (
+          <nav class:list={['ribbon', { catalog: apps.length > 4 }]} aria-label={t.appCollectionLabel}>
+            {apps.map((app, i) => (
+              <a href={localizedPath(locale, appPath(app.slug))} style={`--offset:${i - (apps.length - 1) / 2}`}>
+                <img src={app.icon} alt={app.name} width="160" height="160" />
+              </a>
+            ))}
+          </nav>
+        )
+      }
+    </div>
+  </section>
+  <section id="collection">
+    <h2 class="sr-only">{t.featuredAppsTitle}</h2>
+    {
+      apps.map((app, index) => {
+        const { effect, backdrop, video, externalUrl } = app.showcase;
+        const media = externalUrl || video;
+        const content = app.content[locale];
+        return (
+          <article
+            class:list={['chapter', backdrop === 'theme' && `app-card--${app.theme}`]}
+            data-backdrop={backdrop}
+            data-scene={scrollMotion && effect !== 'still' ? effect : undefined}
+          >
+            <div class="shell spread">
+              <div class="copy">
+                <div class="byline">
+                  <>
+                    <img src={app.icon} alt="" width="52" height="52" loading="lazy" />
+                    <h3>{app.name}</h3>
+                    <span>{app.platform}</span>
+                  </>
+                </div>
+                <p class="headline">{content.title}</p>
+                <p>{content.shortDescription}</p>
+                <div class="button-row">
+                  <a class="primary-button" href={localizedPath(locale, appPath(app.slug))}>
+                    {t.learnMore}
+                    <span class="sr-only">{app.name}</span>
+                    <span aria-hidden="true">→</span>
+                  </a>
+                  <AppStoreButton url={app.appStoreUrl} platform={app.platform} locale={locale} compact />
+                </div>
+              </div>
+              <div class="art" data-film={!media ? app.theme : undefined}>
+                {!media && (
+                  <div aria-hidden="true" class="layers">
+                    {app.screenshots.slice(0, 2).map((shot, i) => (
+                      <img
+                        width={shot.width}
+                        height={shot.height}
+                        src={shot.src}
+                        alt=""
+                        loading="lazy"
+                        style={`--side:${i === 0 ? -1 : 1}`}
+                      />
+                    ))}
+                  </div>
+                )}
+                {media ? (
+                  <video
+                    src={media}
+                    controls
+                    playsinline
+                    preload="none"
+                    poster={app.heroImage}
+                    aria-label={`${app.name}: ${t.appPreviewLabel}`}
+                  >
+                    {t.homeVideoFallback}
+                  </video>
+                ) : (
+                  <img
+                    src={app.heroImage}
+                    alt={`${app.name}: ${t.appPreviewLabel}`}
+                    width={app.heroSize.width}
+                    height={app.heroSize.height}
+                    loading="lazy"
+                  />
+                )}
+              </div>
+              <span class="folio" aria-hidden="true">
+                {String(index + 1).padStart(2, '0')} / {String(apps.length).padStart(2, '0')}
+              </span>
+            </div>
+          </article>
+        );
+      })
+    }
+  </section>
+</div>
+<script>
+  import { setupScenes } from '~/scripts/scroll-scenes';
+  setupScenes();
+</script>
+
+<style>
+  .brand-story {
+    overflow: clip;
+    overflow-wrap: anywhere;
+    word-break: keep-all;
+  }
+  .frame {
+    min-height: calc(100svh - var(--header-height));
+    display: grid;
+    align-content: center;
+    padding: clamp(48px, 9svh, 120px) 0;
+    gap: clamp(56px, 10svh, 120px);
+    background: radial-gradient(
+      ellipse at center bottom,
+      color-mix(in srgb, var(--accent) 12%, transparent),
+      transparent 68%
+    );
+  }
+  .opening {
+    text-align: center;
+  }
+  .opening h1 {
+    font-size: clamp(2.5rem, 13vw, 11rem);
+    letter-spacing: -0.035em;
+    margin: 0 auto;
+    line-height: 1.04;
+  }
+  .slogan {
+    margin: 24px auto 32px;
+    font-size: clamp(1.2rem, 2.6vw, 2.4rem);
+    letter-spacing: -0.04em;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+  .opening .button-row,
+  .ribbon {
+    display: flex;
+    justify-content: center;
+  }
+  .ribbon {
+    gap: 3vw;
+  }
+  .ribbon a {
+    width: min(19vw, 16svh, 160px);
+
+    filter: drop-shadow(0 20px 20px #08142a20);
+  }
+  .ribbon img {
+    transition: translate 0.2s;
+  }
+  .ribbon a:is(:hover, :focus-visible) img {
+    translate: 0 -8%;
+  }
+  .reel {
+    width: min(100%, 142svh);
+    margin: auto;
+  }
+  .reel.zoom {
+    transform: scale(calc(0.74 + var(--progress, 1) * 0.26));
+    transform-origin: center top;
+  }
+  #collection {
+    scroll-margin-top: var(--header-height);
+  }
+  .chapter {
+    --cut: clamp(0, (var(--progress, 1) - 0.28) * 1.5, 1);
+    --enter: clamp(0, var(--cut) * 3, 1);
+    --middle: clamp(0, (var(--cut) - 0.28) * 2.6, 1);
+    --finish: clamp(0, (var(--cut) - 0.65) * 3, 1);
+    position: relative;
+    background: var(--card-bg);
+    color: var(--card-ink);
+    --ink: var(--card-ink);
+    --page: var(--card-border);
+    --accent: var(--card-ink);
+  }
+  .chapter[data-backdrop='paper'] {
+    --card-bg: #faf6ed;
+    --card-ink: #281908;
+    --card-border: white;
+  }
+  .chapter[data-backdrop='night'] {
+    --card-bg: #101621;
+    --card-ink: #fff;
+    --card-border: #101621;
+  }
+  .chapter::before {
+    content: '';
+    position: absolute;
+    inset: -40px 0 0;
+    background: var(--card-bg);
+    mask-image: linear-gradient(transparent, black 40px);
+    -webkit-mask-image: linear-gradient(transparent, black 40px);
+    pointer-events: none;
+    opacity: var(--progress, 1);
+  }
+  .spread {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: center;
+    gap: 6vw;
+    padding: 96px 0;
+    min-height: calc(100svh - var(--header-height));
+  }
+  .byline {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .byline h3 {
+    margin: 0;
+  }
+  .headline {
+    font-size: clamp(2rem, 4.4vw, 4.5rem);
+    font-weight: 750;
+    line-height: 1.13;
+    letter-spacing: -0.025em;
+    margin: 32px 0 24px;
+    text-wrap: balance;
+  }
+  .copy {
+    max-width: 36rem;
+    translate: 0 calc((1 - var(--progress, 1)) * 32px);
+  }
+  .copy .button-row {
+    margin-top: 32px;
+    align-items: center;
+    gap: 16px;
+  }
+  .copy :global(.store-button-overline) {
+    opacity: 1;
+  }
+  .copy :global(.store-button:hover) {
+    text-decoration: underline;
+  }
+  .art > img,
+  .art video {
+    display: block;
+    width: 100%;
+    max-height: 64svh;
+    object-fit: contain;
+    border-radius: 16px;
+    box-shadow: 0 32px 64px #04091938;
+  }
+  .art video {
+    aspect-ratio: 16/9;
+    background: black;
+  }
+  .folio {
+    position: absolute;
+    right: 0;
+    bottom: 48px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.15em;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-scene='hero'] .opening {
+      animation: intro 0.65s ease-out;
+    }
+    @keyframes intro {
+      from {
+        opacity: 0.4;
+        transform: translateY(20px);
+      }
+    }
+    [data-scene='zoom'] .art {
+      transform: scale(calc(0.82 + 0.18 * var(--progress, 1)));
+    }
+    [data-scene='rise'] .art {
+      transform: translateY(calc(12% * (1 - var(--progress, 1))));
+    }
+    [data-scene='tilt'] .art {
+      transform: perspective(1200px) rotateY(calc(-26deg * (1 - var(--progress, 1))));
+    }
+  }
+  @media (min-width: 901px) and (min-height: 650px) and (prefers-reduced-motion: no-preference) {
+    :global(html[data-scripting]) .chapter[data-scene]::after {
+      display: block;
+      content: '';
+      height: 100svh;
+    }
+    :global(html[data-scripting]) .chapter[data-scene] .spread {
+      position: sticky;
+      top: var(--header-height);
+    }
+  }
+  @media (max-width: 900px) {
+    .spread {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 44px;
+      min-height: auto;
+      padding: 72px 0 104px;
+      max-width: 640px;
+    }
+    .reel.zoom {
+      transform: scale(calc(0.92 + var(--progress, 1) * 0.08));
+    }
+    .byline img {
+      width: 40px;
+    }
+  }
+
+  .frame {
+    position: relative;
+  }
+  .panorama .frame {
+    color: var(--ink);
+    --travel: var(--progress, 0);
+    overflow: clip;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: clamp(32px, 6svh, 84px) 0;
+    gap: 120px;
+    --ink: #112540;
+    --page: white;
+    --accent: #264466;
+    --surface: #ffffffba;
+  }
+  :global([data-theme='dark']) .panorama .frame {
+    --ink: white;
+    --page: #112540;
+    --accent: #eff7ff;
+    --surface: #14203bcc;
+    --line: #77869e;
+  }
+  .panorama .opening {
+    position: relative;
+    translate: 0 calc(-8% * var(--travel));
+  }
+  .panorama h1 {
+    font-size: clamp(2.5rem, min(13vw, 15svh), 11rem);
+    transform: scale(calc(1 + var(--travel) * 0.08));
+    letter-spacing: -0.035em;
+  }
+  .panorama .slogan {
+    font-size: clamp(1.125rem, 2.2vw, 2rem);
+    margin: 14px auto 24px;
+  }
+  .panorama .ribbon {
+    position: relative;
+    perspective: 1000px;
+    gap: min(4vw, 64px);
+  }
+  .panorama .ribbon a {
+    width: min(16vw, 12svh, 128px);
+    transform: translateX(calc(var(--offset) * (-40% + 78% * var(--travel)))) translateY(calc(-65% * var(--travel)))
+      rotateY(calc(var(--offset) * -22deg * var(--travel))) rotate(calc(var(--offset) * 10deg * (1 - var(--travel))))
+      scale(calc(1 + var(--travel) * 0.42));
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-scene='journey'] .opening > * {
+      animation: intro 0.85s both;
+    }
+    [data-scene='journey'] .opening h1 {
+      animation-delay: 0.12s;
+    }
+    [data-scene='journey'] .slogan {
+      animation-delay: 0.22s;
+    }
+    [data-scene='journey'] .button-row {
+      animation-delay: 0.32s;
+    }
+    [data-scene='journey'] .ribbon img {
+      animation: land 0.9s calc(0.5s + var(--offset) * 0.11s) backwards;
+    }
+    @keyframes land {
+      from {
+        opacity: 0;
+        transform: translateY(90%) rotate(-15deg) scale(0.55);
+      }
+    }
+  }
+  @media (min-width: 901px) and (min-height: 650px) and (prefers-reduced-motion: no-preference) {
+    :global(html[data-scripting]) [data-scene='journey']::after {
+      content: '';
+      display: block;
+      height: 85svh;
+    }
+    :global(html[data-scripting]) [data-scene='journey'] .frame {
+      position: sticky;
+      top: var(--header-height);
+    }
+  }
+  @media (max-width: 700px) {
+    .panorama .frame {
+      padding: 10svh 0 8svh;
+    }
+    .panorama .ribbon a {
+      transform: translateX(calc(var(--offset) * -30% * (1 - var(--travel)))) translateY(calc(-82% * var(--travel)))
+        rotate(calc(var(--offset) * 10deg * (1 - var(--travel)))) scale(calc(1 + var(--travel) * 0.19));
+    }
+    .panorama h1 {
+      transform: scale(calc(1 + var(--travel) * 0.06));
+    }
+  }
+
+  .art {
+    position: relative;
+    isolation: isolate;
+  }
+  .layers {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    display: grid;
+    place-items: center;
+  }
+  .layers img {
+    grid-area: 1/1;
+    max-width: 80%;
+    height: 100%;
+    min-height: 0;
+    object-fit: contain;
+    border-radius: 12px;
+    opacity: var(--middle);
+    transform: translate(calc(var(--side) * 20% * var(--middle)), calc(var(--side) * 24% * var(--middle)))
+      rotate(calc(var(--side) * 12deg * var(--middle))) scale(0.9);
+    filter: drop-shadow(0 14px 20px #0003);
+  }
+  .layers {
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .art[data-film] > img {
+    transform: scale(calc(0.63 + var(--enter) * 0.45 - var(--middle) * 0.28 + var(--finish) * 0.06));
+  }
+  .art[data-film]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 35%, #ffffff85 50%, transparent 65%);
+    transform: translateX(calc(-130% + 260% * var(--middle)));
+    pointer-events: none;
+    opacity: calc(min(var(--middle), 1 - var(--middle)) * 2);
+  }
+  .art[data-film]::before {
+    content: '';
+    position: absolute;
+    inset: -10%;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    opacity: calc(0.26 * (var(--enter) - var(--finish)));
+    transform: rotate(calc(90deg * var(--cut))) scale(calc(0.4 + var(--middle) * 0.98));
+    z-index: -2;
+  }
+  .chapter[data-scene] .headline {
+    translate: 0 calc(48px * (1 - var(--enter)));
+    opacity: calc(0.36 + var(--enter) * 0.64);
+  }
+  .chapter[data-scene] .copy > p:not(.headline) {
+    translate: 0 calc(18px * (1 - var(--middle)));
+    opacity: calc(0.75 + var(--middle) * 0.25);
+  }
+  .folio::before {
+    content: '';
+    display: inline-block;
+    width: 10vw;
+    height: 2px;
+    vertical-align: middle;
+    background: currentColor;
+    transform: scaleX(var(--cut));
+    transform-origin: left;
+    margin-right: 18px;
+  }
+  @media (max-width: 900px), (max-height: 649px) {
+    .chapter {
+      --cut: var(--progress, 1);
+    }
+  }
+  .panorama .ribbon.catalog {
+    justify-content: safe center;
+    gap: clamp(12px, 2vw, 32px);
+    overflow-x: auto;
+    padding: 24px 5vw;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+  }
+  .panorama .ribbon.catalog a {
+    flex: none;
+    width: clamp(52px, 11vw, 96px);
+    scroll-snap-align: center;
+    transform: translateY(calc(-8% * var(--travel))) rotate(calc(var(--tilt, 5deg) * (1 - var(--travel))));
+  }
+  .panorama .catalog a:nth-child(even) {
+    --tilt: -6deg;
+  }
+  [data-scene='journey'] .catalog img {
+    animation-delay: 0.4s;
+  }
+  .panorama:not([data-scene]) .ribbon a,
+  :global(html:not([data-scripting])) .panorama .ribbon a {
+    transform: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .panorama .ribbon a {
+      transform: none !important;
+    }
+  }
+</style>

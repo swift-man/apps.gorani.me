@@ -27,6 +27,7 @@ export const siteConfig = {
   socialLinks: { github: 'https://github.com/swift-man/apps.gorani.me' },
   privacyLastUpdated: assertIsoDate('2026-08-02', 'siteConfig.privacyLastUpdated'),
   analyticsProvider: null,
+  ...siteContent,
   homeVideo: {
     ...siteContent.homeVideo,
     src: resolveHomeVideoSource(siteContent.homeVideo),
