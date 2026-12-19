@@ -139,14 +139,14 @@ const t = getUI(locale);
     }
   }
   @media (min-width: 1021px) and (min-height: 700px) and (prefers-reduced-motion: no-preference) {
-    .launch[data-scene][style]::after {
+    :global(html[data-scripting]) .launch[data-scene]::after {
       content: '';
       display: block;
       height: 85svh;
     }
-    .launch[data-scene][style] .app-hero {
+    :global(html[data-scripting]) .launch[data-scene] .app-hero {
       position: sticky;
-      top: 71px;
+      top: var(--header-height);
       padding: 48px 0;
     }
     .app-hero-icon {

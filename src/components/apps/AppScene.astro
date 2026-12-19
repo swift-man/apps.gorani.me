@@ -8,8 +8,11 @@ interface Props {
   motion: boolean;
 }
 const { app, locale, motion } = Astro.props;
-const words = { ko: '달빛', en: 'MOON', ja: '月光' };
-const answers = { ko: '천천히 가도 괜찮아.', en: 'Take your time.', ja: 'ゆっくりでいい。' };
+const words = { ko: '달빛', en: 'MOON', ja: '月光' } satisfies Record<Locale, string>;
+const answers = { ko: '천천히 가도 괜찮아.', en: 'Take your time.', ja: 'ゆっくりでいい。' } satisfies Record<
+  Locale,
+  string
+>;
 const letters = Array.from(words[locale]);
 ---
 
@@ -130,18 +133,18 @@ const letters = Array.from(words[locale]);
     overflow: hidden;
   }
   @media (min-width: 901px) and (min-height: 650px) and (prefers-reduced-motion: no-preference) {
-    .sequence[data-scene][style] {
+    :global(html[data-scripting]) .sequence[data-scene] {
       --time: clamp(0, (var(--progress) - 0.2) * 1.27, 1);
     }
-    .sequence[data-scene][style]::after {
+    :global(html[data-scripting]) .sequence[data-scene]::after {
       content: '';
       display: block;
       height: 170svh;
     }
-    .sequence[data-scene][style] .stage {
+    :global(html[data-scripting]) .sequence[data-scene] .stage {
       position: sticky;
-      top: 71px;
-      height: calc(100svh - 71px);
+      top: var(--header-height);
+      height: calc(100svh - var(--header-height));
     }
   }
   .exports {
@@ -262,6 +265,8 @@ const letters = Array.from(words[locale]);
     text-align: center;
     padding: 5%;
     word-break: keep-all;
+    overflow-wrap: anywhere;
+    min-width: 0;
   }
   .left {
     background: linear-gradient(90deg, #f6e9d0, #fff9eb 86%, #dbc8aa);
@@ -389,10 +394,9 @@ const letters = Array.from(words[locale]);
       scale(calc(0.7 + var(--start) * 0.3 - var(--end) * 0.14));
   }
   .combo {
-    position: absolute;
-    right: 0;
-    bottom: 100%;
-    font-size: clamp(2rem, 7vw, 7rem);
+    text-align: right;
+    transform-origin: right center;
+    font-size: clamp(2rem, min(7vw, 15svh), 7rem);
     font-weight: 900;
     font-style: italic;
     line-height: 1;
