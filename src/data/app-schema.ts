@@ -99,7 +99,7 @@ export const appSchema = z
     status: z.enum(APP_STATUSES),
     showcase: z
       .object({
-        order: z.preprocess((value) => (value == null || value === '' ? 999 : value), z.number().int().nonnegative()),
+        order: z.preprocess((value) => (value == null || value === '' ? 999 : value), z.number().nonnegative()),
         effect: z.enum(['zoom', 'rise', 'tilt', 'still']),
         backdrop: z.enum(['theme', 'paper', 'night']),
         video: optionalLocalVideoPath,

@@ -309,7 +309,7 @@ content:
         fields:
           - name: order
             type: number
-            label: 홈 순서 (0 이상 정수, 작은 값 우선)
+            label: 홈 순서 (0 이상, 소수 가능, 작은 값 우선)
             default: 999
             options:
               min: 0
@@ -339,7 +339,7 @@ content:
             type: string
             pattern:
               regex: '^(?:https://(?!(?:[^/\\\s]+\.)?(?:youtube\.com|youtube-nocookie\.com|youtu\.be)(?=[:/?#]|$)|(?:www\.)?vimeo\.com(?=[:/?#]|$)|player\.vimeo\.com(?!/progressive_redirect/playback/)(?=[:/?#]|$))[^/\\\s?#][^\\\s]*)?$'
-              message: HTTPS 주소를 입력하세요.
+              message: 비워 두거나 https://로 시작하는 직접 MP4 주소를 입력하세요.
       - name: detailScene
         label: 상세 페이지 스크롤 연출
         type: select

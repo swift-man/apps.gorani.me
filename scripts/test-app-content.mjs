@@ -65,6 +65,12 @@ try {
   }
 
   const baseApp = appFixtures[0].value;
+  const withOrder = (order) =>
+    parseApp({ ...baseApp, showcase: { ...baseApp.showcase, order } }, 'home order').showcase.order;
+  assert.equal(withOrder(1.5), 1.5);
+  assert.equal(withOrder(0), 0);
+  assert.equal(withOrder(null), 999);
+  assert.throws(() => withOrder(-1), TypeError);
   const invalidCases = [
     {
       name: 'relative https video',
