@@ -784,8 +784,8 @@ p {
 .app-theme-page main .eyebrow {
   color: var(--app-accent);
 }
-.app-theme-page main .text-link {
-  color: var(--card-ink, var(--app-ink));
+.app-theme-page :where(main) .text-link {
+  color: inherit;
 }
 .app-hero {
   min-height: calc(100svh - var(--header-height));
