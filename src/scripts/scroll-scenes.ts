@@ -4,6 +4,10 @@ export function progress(top: number, height: number, viewport: number, hero: bo
   return Math.min(1, Math.max(0, (hero ? 71 - top : viewport * 0.85 - top) / distance));
 }
 
+export function journeyProgress(top: number, viewport: number) {
+  return Math.min(1, Math.max(0, (71 - top) / (viewport * 0.85)));
+}
+
 export function setupScenes() {
   const scenes = Array.from(document.querySelectorAll<HTMLElement>('[data-scene]'));
   if (!scenes.length) return;
@@ -14,6 +18,7 @@ export function setupScenes() {
     const viewport = window.innerHeight;
     const values = scenes.map((scene) => {
       const { top, height } = scene.getBoundingClientRect();
+      if (scene.dataset.scene === 'journey') return journeyProgress(top, viewport).toFixed(4);
       return progress(top, height, viewport, scene.dataset.scene === 'hero').toFixed(4);
     });
     scenes.forEach((scene, index) => {

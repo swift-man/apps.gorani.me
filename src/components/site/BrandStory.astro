@@ -4,6 +4,7 @@ import { getApp } from '~/data/apps';
 import { APP_SLUGS } from '~/data/app-slugs';
 import { getUI } from '~/data/i18n';
 import { appPath, localizedPath } from '~/utils/site';
+import Horizon from './Horizon.astro';
 import HomeVideo from './HomeVideo.astro';
 import AppStoreButton from '../apps/AppStoreButton.astro';
 interface Props {
@@ -16,32 +17,38 @@ const apps = APP_SLUGS.map((slug) => getApp(slug)!);
 ---
 
 <div class="brand-story">
-  <section class="overture" data-scene={scrollMotion ? 'hero' : undefined}>
-    <div class="shell opening">
-      <p class="eyebrow">{t.heroEyebrow}</p>
-      <h1>{siteConfig.siteName}</h1>
-      <p class="slogan">{slogan[locale]}</p>
-      <p class="sr-only">{t.heroDescription}</p>
-      <div class="button-row">
-        <a class="primary-button" href="#collection">{t.browseApps} <span aria-hidden="true">↓</span></a>
-        <a class="secondary-button" href={localizedPath(locale, 'updates')}>{t.latestUpdates}</a>
-      </div>
-    </div>
-    {
-      homeVideo.enabled ? (
-        <div class:list={['reel', { zoom: videoZoom }]}>
-          <HomeVideo video={homeVideo} label={t.highlightVideoLabel} fallbackText={t.homeVideoFallback} />
+  <section
+    class:list={['overture', { panorama: !homeVideo.enabled }]}
+    data-scene={scrollMotion ? (homeVideo.enabled ? 'hero' : 'journey') : undefined}
+  >
+    <div class="frame">
+      {!homeVideo.enabled && <Horizon />}
+      <div class="shell opening">
+        <p class="eyebrow">{t.heroEyebrow}</p>
+        <h1>{siteConfig.siteName}</h1>
+        <p class="slogan">{slogan[locale]}</p>
+        <p class="sr-only">{t.heroDescription}</p>
+        <div class="button-row">
+          <a class="primary-button" href="#collection">{t.browseApps} <span aria-hidden="true">↓</span></a>
+          <a class="secondary-button" href={localizedPath(locale, 'updates')}>{t.latestUpdates}</a>
         </div>
-      ) : (
-        <nav class="ribbon" aria-label={t.appCollectionLabel}>
-          {apps.map((app, i) => (
-            <a href={localizedPath(locale, appPath(app.slug))} style={`--offset:${i - (apps.length - 1) / 2}`}>
-              <img src={app.icon} alt={app.name} width="160" height="160" />
-            </a>
-          ))}
-        </nav>
-      )
-    }
+      </div>
+      {
+        homeVideo.enabled ? (
+          <div class:list={['reel', { zoom: videoZoom }]}>
+            <HomeVideo video={homeVideo} label={t.highlightVideoLabel} fallbackText={t.homeVideoFallback} />
+          </div>
+        ) : (
+          <nav class="ribbon" aria-label={t.appCollectionLabel}>
+            {apps.map((app, i) => (
+              <a href={localizedPath(locale, appPath(app.slug))} style={`--offset:${i - (apps.length - 1) / 2}`}>
+                <img src={app.icon} alt={app.name} width="160" height="160" />
+              </a>
+            ))}
+          </nav>
+        )
+      }
+    </div>
   </section>
   <section id="collection">
     <h2 class="sr-only">{t.featuredAppsTitle}</h2>
@@ -76,7 +83,21 @@ const apps = APP_SLUGS.map((slug) => getApp(slug)!);
                   <AppStoreButton url={app.appStoreUrl} platform={app.platform} locale={locale} compact />
                 </div>
               </div>
-              <div class="art">
+              <div class="art" data-film={!media ? app.theme : undefined}>
+                {!media && (
+                  <div aria-hidden="true" class="layers">
+                    {app.screenshots.slice(0, 2).map((shot, i) => (
+                      <img
+                        width={shot.width}
+                        height={shot.height}
+                        src={shot.src}
+                        alt=""
+                        loading="lazy"
+                        style={`--side:${i === 0 ? -1 : 1}`}
+                      />
+                    ))}
+                  </div>
+                )}
                 {media ? (
                   <video
                     src={media}
@@ -119,7 +140,7 @@ const apps = APP_SLUGS.map((slug) => getApp(slug)!);
     overflow-wrap: anywhere;
     word-break: keep-all;
   }
-  .overture {
+  .frame {
     min-height: calc(100svh - 71px);
     display: grid;
     align-content: center;
@@ -179,6 +200,10 @@ const apps = APP_SLUGS.map((slug) => getApp(slug)!);
     scroll-margin-top: 70px;
   }
   .chapter {
+    --cut: clamp(0, (var(--progress, 1) - 0.28) * 1.5, 1);
+    --enter: clamp(0, var(--cut) * 3, 1);
+    --middle: clamp(0, (var(--cut) - 0.28) * 2.6, 1);
+    --finish: clamp(0, (var(--cut) - 0.65) * 3, 1);
     position: relative;
     background: var(--card-bg);
     color: var(--card-ink);
@@ -247,7 +272,7 @@ const apps = APP_SLUGS.map((slug) => getApp(slug)!);
   .copy :global(.store-button:hover) {
     text-decoration: underline;
   }
-  .art img,
+  .art > img,
   .art video {
     display: block;
     width: 100%;
@@ -288,12 +313,12 @@ const apps = APP_SLUGS.map((slug) => getApp(slug)!);
     }
   }
   @media (min-width: 901px) and (min-height: 650px) and (prefers-reduced-motion: no-preference) {
-    .chapter[data-scene]::after {
+    .chapter[data-scene][style]::after {
       display: block;
       content: '';
-      height: 36svh;
+      height: 100svh;
     }
-    .chapter[data-scene] .spread {
+    .chapter[data-scene][style] .spread {
       position: sticky;
       top: 71px;
     }
@@ -311,6 +336,174 @@ const apps = APP_SLUGS.map((slug) => getApp(slug)!);
     }
     .byline img {
       width: 40px;
+    }
+  }
+
+  .frame {
+    position: relative;
+  }
+  .panorama .frame {
+    color: var(--ink);
+    --travel: var(--progress, 0);
+    overflow: clip;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: clamp(32px, 6svh, 84px) 0;
+    gap: 120px;
+    --ink: #112540;
+    --page: white;
+    --accent: #264466;
+    --surface: #ffffffba;
+  }
+  :global([data-theme='dark']) .panorama .frame {
+    --ink: white;
+    --page: #112540;
+    --accent: #eff7ff;
+    --surface: #14203bcc;
+    --line: #77869e;
+  }
+  .panorama .opening {
+    position: relative;
+    translate: 0 calc(-8% * var(--travel));
+  }
+  .panorama h1 {
+    font-size: clamp(2.5rem, min(13vw, 15svh), 11rem);
+    transform: scale(calc(1 + var(--travel) * 0.08));
+    letter-spacing: -0.035em;
+  }
+  .panorama .slogan {
+    font-size: clamp(1.125rem, 2.2vw, 2rem);
+    margin: 14px auto 24px;
+  }
+  .panorama .ribbon {
+    position: relative;
+    perspective: 1000px;
+    gap: min(4vw, 64px);
+  }
+  .panorama .ribbon a {
+    width: min(16vw, 12svh, 128px);
+    transform: translateX(calc(var(--offset) * (-40% + 78% * var(--travel)))) translateY(calc(-65% * var(--travel)))
+      rotateY(calc(var(--offset) * -22deg * var(--travel))) rotate(calc(var(--offset) * 10deg * (1 - var(--travel))))
+      scale(calc(1 + var(--travel) * 0.42));
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-scene='journey'] .opening > * {
+      animation: intro 0.85s both;
+    }
+    [data-scene='journey'] .opening h1 {
+      animation-delay: 0.12s;
+    }
+    [data-scene='journey'] .slogan {
+      animation-delay: 0.22s;
+    }
+    [data-scene='journey'] .button-row {
+      animation-delay: 0.32s;
+    }
+    [data-scene='journey'] .ribbon img {
+      animation: land 0.9s calc(0.5s + var(--offset) * 0.11s) backwards;
+    }
+    @keyframes land {
+      from {
+        opacity: 0;
+        transform: translateY(90%) rotate(-15deg) scale(0.55);
+      }
+    }
+  }
+  @media (min-height: 650px) and (prefers-reduced-motion: no-preference) {
+    [data-scene='journey'][style]::after {
+      content: '';
+      display: block;
+      height: 85svh;
+    }
+    [data-scene='journey'][style] .frame {
+      position: sticky;
+      top: 71px;
+    }
+  }
+  @media (max-width: 700px) {
+    .panorama .frame {
+      padding: 10svh 0 8svh;
+    }
+    .panorama .ribbon a {
+      transform: translateX(calc(var(--offset) * -30% * (1 - var(--travel)))) translateY(calc(-82% * var(--travel)))
+        rotate(calc(var(--offset) * 10deg * (1 - var(--travel)))) scale(calc(1 + var(--travel) * 0.19));
+    }
+    .panorama h1 {
+      transform: scale(calc(1 + var(--travel) * 0.06));
+    }
+  }
+
+  .art {
+    position: relative;
+    isolation: isolate;
+  }
+  .layers {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    display: grid;
+    place-items: center;
+  }
+  .layers img {
+    grid-area: 1/1;
+    max-width: 80%;
+    height: 100%;
+    min-height: 0;
+    object-fit: contain;
+    border-radius: 12px;
+    opacity: var(--middle);
+    transform: translate(calc(var(--side) * 20% * var(--middle)), calc(var(--side) * 24% * var(--middle)))
+      rotate(calc(var(--side) * 12deg * var(--middle))) scale(0.9);
+    filter: drop-shadow(0 14px 20px #0003);
+  }
+  .layers {
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .art[data-film] > img {
+    transform: scale(calc(0.63 + var(--enter) * 0.45 - var(--middle) * 0.28 + var(--finish) * 0.06));
+  }
+  .art[data-film]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 35%, #ffffff85 50%, transparent 65%);
+    transform: translateX(calc(-130% + 260% * var(--middle)));
+    pointer-events: none;
+    opacity: calc(min(var(--middle), 1 - var(--middle)) * 2);
+  }
+  .art[data-film]::before {
+    content: '';
+    position: absolute;
+    inset: -10%;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    opacity: calc(0.26 * (var(--enter) - var(--finish)));
+    transform: rotate(calc(90deg * var(--cut))) scale(calc(0.4 + var(--middle) * 0.98));
+    z-index: -2;
+  }
+  .chapter[data-scene] .headline {
+    translate: 0 calc(48px * (1 - var(--enter)));
+    opacity: calc(0.36 + var(--enter) * 0.64);
+  }
+  .chapter[data-scene] .copy > p:not(.headline) {
+    translate: 0 calc(18px * (1 - var(--middle)));
+    opacity: calc(0.75 + var(--middle) * 0.25);
+  }
+  .folio::before {
+    content: '';
+    display: inline-block;
+    width: 10vw;
+    height: 2px;
+    vertical-align: middle;
+    background: currentColor;
+    transform: scaleX(var(--cut));
+    transform-origin: left;
+    margin-right: 18px;
+  }
+  @media (max-width: 900px), (max-height: 649px) {
+    .chapter {
+      --cut: var(--progress, 1);
     }
   }
 </style>

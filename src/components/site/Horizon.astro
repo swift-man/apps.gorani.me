@@ -1,0 +1,122 @@
+---
+const ridges = [
+  'M0 440 Q120 390 224 430 T470 461 Q640 370 800 420 T1110 433 Q1300 351 1440 427',
+  'M0 384 C145 362 245 480 411 502 S687 420 888 466 S1270 377 1440 369',
+  'M0 454 Q105 421 289 497 T662 527 Q840 452 991 511 T1440 404',
+  'M0 422 Q186 471 382 568 T802 560 Q954 478 1090 515 T1440 419',
+  'M0 558 Q264 443 527 600 T1048 586 Q1240 530 1440 485',
+  'M0 576 C290 526 513 739 822 604 Q946 549 1060 569 T1440 540',
+  'M0 678 Q162 556 404 637 T917 677 Q1140 650 1440 586',
+];
+---
+
+<div class="land" aria-hidden="true">
+  <div class="sun"></div>
+  {
+    ridges.map((path, i) => (
+      <svg class="ridge" viewBox="0 0 1440 760" preserveAspectRatio="none" style={`--depth:${i};--tone:var(--r${i})`}>
+        <path d={path + ' V1000H0Z'} fill="currentColor" />
+      </svg>
+    ))
+  }
+  <svg class="deer" viewBox="0 0 160 148" fill="currentColor">
+    <path
+      d="M27 77Q18 65 27 55Q38 42 65 50L87 53Q101 52 102 27L98 19Q85 18 84 3Q98 5 104 16Q105 5 116 0Q119 10 111 17L122 22L135 25Q139 31 128 34L117 35Q112 39 115 62Q119 78 103 87L99 110L103 144H98L89 91L84 106L80 142H75L75 106L78 90Q65 93 52 87L39 106L44 142H39L29 104L35 88L24 107L17 143H12L16 105Z"
+    ></path>
+    <path d="M30 65Q13 62 18 50L31 56Z"></path>
+  </svg>
+  <svg class="flight" viewBox="0 0 180 100" fill="currentColor">
+    {
+      [
+        [0, 44, 1],
+        [58, 15, 0.72],
+        [88, 58, 0.5],
+        [128, 0, 0.45],
+        [38, 81, 0.36],
+      ].map(([x, y, k]) => (
+        <path transform={`translate(${x} ${y}) scale(${k})`} d="M0 0Q18 0 24 8Q33 1 51 4Q34 6 24 15Q16 6 0 0" />
+      ))
+    }
+  </svg>
+</div>
+<style>
+  .land {
+    --r0: #e7bcb1;
+    --r1: #cdacb3;
+    --r2: #aaa2b9;
+    --r3: #797fa3;
+    --r4: #485a82;
+    --r5: #23395c;
+    --r6: #102644;
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background: linear-gradient(180deg, #abcded, #fff4db 49%, #ffce9f 66%);
+    color: var(--r5);
+  }
+  :global([data-theme='dark']) .land {
+    --r0: #937995;
+    --r1: #76658e;
+    --r2: #515583;
+    --r3: #373f71;
+    --r4: #242f56;
+    --r5: #101e38;
+    --r6: #030d21;
+    background: linear-gradient(#07122c, #334571 40%, #fbb697 68%);
+  }
+  :global([data-theme='dark']) .sun {
+    opacity: 0.28;
+  }
+  .sun {
+    position: absolute;
+    bottom: 30%;
+    left: 50%;
+    width: min(29vw, 32svh);
+    aspect-ratio: 1;
+    transform: translate(-50%, calc(36% - var(--travel) * 68%)) scale(calc(1 + var(--travel) * 0.55));
+    border-radius: 50%;
+    background: #fffce6;
+    box-shadow:
+      0 0 5vw #fff8c7,
+      0 0 14vw #ffa940;
+  }
+  .ridge {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    color: var(--tone);
+    transform-origin: 50% 62%;
+    transform: translateY(calc(var(--travel) * (var(--depth) * 3% - 9%)))
+      scaleX(calc(1 + var(--travel) * var(--depth) * 0.14));
+  }
+  .deer {
+    position: absolute;
+    width: min(11vw, 14svh);
+    bottom: 24.6%;
+    left: 65%;
+    transform-origin: bottom;
+    transform: translate(calc(var(--travel) * 14vw), calc(var(--travel) * 5.6svh)) scale(calc(1 + var(--travel) * 0.72));
+  }
+  .flight {
+    position: absolute;
+    left: 14%;
+    top: 44%;
+    width: 11%;
+    transform: translate(calc(var(--travel) * 68%), calc(var(--travel) * -60%)) rotate(-12deg);
+  }
+  @media (max-width: 700px) {
+    .sun {
+      width: 48vw;
+    }
+    .deer {
+      width: 18vw;
+      opacity: calc(1 - var(--travel));
+    }
+    .flight {
+      width: 18%;
+      left: 6%;
+    }
+  }
+</style>
