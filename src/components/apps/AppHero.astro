@@ -1,5 +1,5 @@
 ---
-import type { Locale } from '~/config/site';
+import { siteConfig, type Locale } from '~/config/site';
 import type { AppInfo } from '~/data/apps';
 import { getUI } from '~/data/i18n';
 import AppStoreButton from './AppStoreButton.astro';
@@ -14,32 +14,188 @@ const content = app.content[locale];
 const t = getUI(locale);
 ---
 
-<section class="app-hero section">
-  <div class="shell app-hero-grid">
-    <div class="app-hero-copy">
-      <img
-        class="app-hero-icon"
-        src={app.icon}
-        width="128"
-        height="128"
-        alt={`${app.name}: ${t.appIconLabel}`}
-        fetchpriority="high"
-      />
-      <div class="app-hero-meta"><PlatformBadge platform={app.platform} /><span>{app.category}</span></div>
-      <p class="eyebrow">{app.name}</p>
-      <h1>{content.title}</h1>
-      <p class="app-hero-description">{content.shortDescription}</p>
-      <AppStoreButton url={app.appStoreUrl} platform={app.platform} locale={locale} />
-    </div>
-    <div class="app-hero-visual">
-      <img
-        src={app.heroImage}
-        alt={`${app.name}: ${t.appPreviewLabel}`}
-        width={app.heroSize.width}
-        height={app.heroSize.height}
-        fetchpriority="high"
-        decoding="async"
-      />
+<section class="launch" data-scene={siteConfig.scrollMotion ? 'journey' : undefined}>
+  <div class="app-hero section">
+    <div class="light" aria-hidden="true"></div>
+    <div class="shell app-hero-grid">
+      <div class="app-hero-copy">
+        <img
+          class="app-hero-icon"
+          src={app.icon}
+          width="128"
+          height="128"
+          alt={`${app.name}: ${t.appIconLabel}`}
+          fetchpriority="high"
+        />
+        <div class="app-hero-meta"><PlatformBadge platform={app.platform} /><span>{app.category}</span></div>
+        <p class="eyebrow">{app.name}</p>
+        <h1>{content.title}</h1>
+        <p class="app-hero-description">{content.shortDescription}</p>
+        <AppStoreButton url={app.appStoreUrl} platform={app.platform} locale={locale} />
+      </div>
+      <div class="app-hero-visual">
+        <div class="trail" aria-hidden="true">
+          {
+            app.screenshots
+              .slice(0, 2)
+              .map((shot, i) => (
+                <img
+                  style={`--side:${i === 0 ? -1 : 1}`}
+                  width={shot.width}
+                  height={shot.height}
+                  src={shot.src}
+                  loading="lazy"
+                  alt=""
+                />
+              ))
+          }
+        </div>
+        <img
+          src={app.heroImage}
+          alt={`${app.name}: ${t.appPreviewLabel}`}
+          width={app.heroSize.width}
+          height={app.heroSize.height}
+          fetchpriority="high"
+          decoding="async"
+        />
+      </div>
     </div>
   </div>
 </section>
+<script>
+  const hero = document.querySelector<HTMLElement>('.launch[data-scene] .app-hero');
+  if (hero) {
+    const launch = hero.parentElement!;
+    const header = document.querySelector('.site-header');
+    const fit = () => {
+      const available = window.innerHeight - (header?.getBoundingClientRect().height ?? 0);
+      launch.toggleAttribute('data-overflow', hero.offsetHeight > Math.ceil(available));
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(hero, { box: 'border-box' });
+    if (header) observer.observe(header);
+    window.addEventListener('resize', fit);
+  }
+</script>
+<style>
+  .launch {
+    overflow: clip;
+    --camera: var(--progress, 0);
+    --split: clamp(0, (var(--camera) - 0.25) * 1.8, 1);
+  }
+  .app-hero {
+    position: relative;
+    isolation: isolate;
+  }
+  .light {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(ellipse at 70% 40%, var(--app-accent), transparent 58%);
+    opacity: calc(0.08 + 0.27 * var(--camera));
+  }
+  .app-hero-grid {
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  }
+  .app-hero-copy {
+    overflow-wrap: anywhere;
+    word-break: keep-all;
+  }
+  .app-hero-copy h1 {
+    font-size: clamp(2.3rem, min(5vw, 8svh), 5rem);
+    line-height: 1.14;
+  }
+  .app-hero-visual {
+    perspective: 1200px;
+  }
+  .app-hero-visual > img {
+    border-radius: 16px;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 58svh;
+    margin-inline: auto;
+  }
+  .trail {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  }
+  .trail img {
+    grid-area: 1/1;
+    width: auto;
+    height: auto;
+    max-width: 85%;
+    max-height: 100%;
+    border-radius: 12px;
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html[data-scripting]) .launch[data-scene] .light {
+      transform: translateX(calc(32% - 44% * var(--camera))) scale(calc(1 + var(--camera) * 0.55));
+    }
+    :global(html[data-scripting]) .launch[data-scene] .app-hero-visual > img {
+      transform: rotateY(calc(-16deg + var(--camera) * 20deg)) translateY(calc((1 - var(--camera)) * 6%))
+        scale(calc(0.88 + var(--camera) * 0.08));
+    }
+    :global(html[data-scripting]) .launch[data-scene] .trail img {
+      opacity: var(--split);
+      transform: translate(calc(var(--side) * 14% * var(--split)), calc(var(--side) * 27% * var(--split)))
+        rotate(calc(var(--side) * 12deg * var(--split))) scale(0.83);
+    }
+    [data-scene] .app-hero-copy > * {
+      animation: arrive 0.72s backwards;
+    }
+    [data-scene] .app-hero-copy h1 {
+      animation-delay: 0.14s;
+    }
+    [data-scene] .app-hero-description {
+      animation-delay: 0.28s;
+    }
+    [data-scene] .app-hero-visual {
+      animation: arrive 0.95s 0.2s backwards;
+    }
+    @keyframes arrive {
+      from {
+        transform: translateY(36px);
+        opacity: 0;
+      }
+    }
+  }
+  @media (min-width: 1021px) and (min-height: 700px) and (prefers-reduced-motion: no-preference) {
+    :global(html[data-scripting]) .launch[data-scene]:not([data-overflow])::after {
+      content: '';
+      display: block;
+      height: 85svh;
+    }
+    .app-hero {
+      padding: 48px 0;
+    }
+    :global(html[data-scripting]) .launch[data-scene]:not([data-overflow]) .app-hero {
+      position: sticky;
+      top: var(--header-height);
+    }
+    .app-hero-copy > :is(.app-hero-icon, .app-hero-meta, .eyebrow, h1, .app-hero-description) {
+      margin-bottom: clamp(12px, 2svh, 22px);
+    }
+    .app-hero-icon {
+      width: min(12svh, 96px);
+      transform: rotate(calc(-8deg * var(--split))) scale(calc(1 - var(--split) * 0.18));
+    }
+    .app-hero-copy {
+      transform: translateY(calc(var(--camera) * -3%));
+    }
+  }
+  @media (max-width: 1020px) {
+    .app-hero-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .app-hero-visual {
+      width: 88%;
+      margin: auto;
+    }
+  }
+</style>

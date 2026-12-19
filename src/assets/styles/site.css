@@ -363,6 +363,16 @@ p {
   position: relative;
   z-index: 1;
 }
+.app-card--neutral {
+  --card-bg: var(--surface-2);
+  --card-ink: #18191c;
+  --card-border: #ffffff;
+  --card-glow: #b0c4d8;
+}
+:root[data-theme='dark'] .app-card--neutral {
+  --card-ink: #f5f5f2;
+  --card-border: #111214;
+}
 .app-card--assetscaler {
   --card-bg: linear-gradient(140deg, #f5f9ff, #dceaff);
   --card-ink: #10244b;
@@ -774,8 +784,8 @@ p {
 .app-theme-page main .eyebrow {
   color: var(--app-accent);
 }
-.app-theme-page main .text-link {
-  color: var(--app-ink);
+.app-theme-page :where(main) .text-link {
+  color: inherit;
 }
 .app-hero {
   min-height: calc(100svh - var(--header-height));
@@ -803,6 +813,7 @@ p {
   font-size: 0.76rem;
 }
 .app-hero-copy h1 {
+  overflow-wrap: anywhere;
   margin-bottom: 28px;
   font-size: clamp(3.1rem, 5.9vw, 5.8rem);
 }
@@ -817,7 +828,7 @@ p {
 }
 .app-hero-visual::before {
   position: absolute;
-  inset: 12% -5% -8% 8%;
+  inset: 12% 0 -8% 8%;
   background: var(--app-accent);
   content: '';
   filter: blur(65px);
@@ -933,6 +944,8 @@ p {
 }
 .faq-list summary {
   display: flex;
+  align-items: center;
+  overflow-wrap: anywhere;
   justify-content: space-between;
   gap: 30px;
   padding: 26px 0;
@@ -945,6 +958,7 @@ p {
   display: none;
 }
 .faq-list summary span {
+  line-height: 1;
   font-size: 1.4rem;
   transition: transform 0.2s ease;
 }

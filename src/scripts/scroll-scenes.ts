@@ -19,6 +19,8 @@ export function setupScenes() {
     const header = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-height'));
     const values = scenes.map((scene) => {
       const { top, height } = scene.getBoundingClientRect();
+      if (scene.dataset.scene === 'reveal')
+        return progress(top, Math.min(height, viewport), viewport, false).toFixed(4);
       if (scene.dataset.scene === 'journey') return journeyProgress(top, viewport, header).toFixed(4);
       return progress(top, height, viewport, scene.dataset.scene === 'hero', header).toFixed(4);
     });
