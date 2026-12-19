@@ -48,5 +48,6 @@ test('new apps default to a montage for one or many screenshots', async () => {
     const html = await container.renderToString(AppScene, { props: { app, locale: 'en', motion: true } });
     expect(html.match(/class="still"/g)).toHaveLength(count);
     expect(html).toContain('data-product="gallery"');
+    expect(html).toContain('data-icon-label="App icon"');
   }
 });
