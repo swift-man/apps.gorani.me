@@ -5,7 +5,7 @@ import LatestUpdates from '~/components/apps/LatestUpdates.astro';
 import BlogCard from '~/components/blog/BlogCard.astro';
 import type { Locale } from '~/config/site';
 import { siteConfig } from '~/config/site';
-import { apps } from '~/data/apps';
+import { featuredApps as apps } from '~/data/apps';
 import { getUI } from '~/data/i18n';
 import SiteLayout from '~/layouts/SiteLayout.astro';
 import { absoluteUrl, localizedPath } from '~/utils/site';
@@ -111,7 +111,7 @@ const jsonLd = [
           {
             apps.map((app, i) => (
               <img
-                style={`--offset:${i - (apps.length - 1) / 2}`}
+                style={`--offset:${Math.sign(i - (apps.length - 1) / 2)}`}
                 width="56"
                 height="56"
                 src={app.icon}
@@ -136,6 +136,7 @@ const jsonLd = [
 <style>
   .closing {
     display: flex;
+    flex-wrap: wrap;
     gap: 4px;
     margin-bottom: 24px;
   }

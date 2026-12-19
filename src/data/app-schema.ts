@@ -98,6 +98,7 @@ export const appSchema = z
     status: z.enum(APP_STATUSES),
     showcase: z
       .object({
+        order: z.preprocess((value) => (value == null || value === '' ? 999 : value), z.number().int().nonnegative()),
         effect: z.enum(['zoom', 'rise', 'tilt', 'still']),
         backdrop: z.enum(['theme', 'paper', 'night']),
         video: optionalLocalVideoPath,
@@ -105,7 +106,10 @@ export const appSchema = z
       })
       .strict(),
     theme: z.enum(APP_THEMES),
-    appleServices: z.array(z.enum(APPLE_SERVICES)),
+    appleServices: z
+      .array(z.enum(APPLE_SERVICES))
+      .nullish()
+      .transform((value) => value ?? []),
     privacyStatus: z.enum(PRIVACY_STATUSES),
     content: z.object(localizedContentShape).strict(),
   })

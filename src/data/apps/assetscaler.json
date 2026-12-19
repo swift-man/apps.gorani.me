@@ -45,7 +45,7 @@
   "ogImage": "/images/apps/assetscaler/og.webp",
   "appStoreUrl": "https://apps.apple.com/app/id6788854131",
   "status": "released",
-  "showcase": { "effect": "tilt", "backdrop": "theme", "video": "", "externalUrl": "" },
+  "showcase": { "order": 10, "effect": "tilt", "backdrop": "theme", "video": "", "externalUrl": "" },
   "theme": "assetscaler",
   "appleServices": [],
   "privacyStatus": "published",

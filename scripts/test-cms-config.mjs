@@ -15,8 +15,9 @@ const siteImageMedia = config.media?.find((entry) => entry.name === 'site_images
 
 assert.equal(appCollection?.type, 'collection');
 assert.equal(appCollection?.path, 'src/data/apps');
+assert.equal(appCollection?.filename, '{fields.slug}.json');
 assert.equal(appCollection?.format, 'json');
-assert.deepEqual(appCollection?.operations, { create: false, rename: false, delete: false });
+assert.deepEqual(appCollection?.operations, { create: true, rename: false, delete: false });
 assert.deepEqual(appCollection?.view?.sort, ['name']);
 assert.deepEqual(appCollection?.view?.default, { sort: 'name', order: 'asc' });
 assert.equal(config.settings?.content?.merge, true);
@@ -55,7 +56,7 @@ function assertEditorCoversValue(fields, value, fieldPath) {
   assert.ok(Array.isArray(fields), `${fieldPath} must define editor fields`);
   assert.deepEqual(
     new Set(Object.keys(value)),
-    new Set(fields.map((field) => field.name)),
+    new Set(fields.filter((field) => field.required || field.name in value).map((field) => field.name)),
     `${fieldPath} fields must match the Pages CMS editor schema`
   );
 
@@ -98,6 +99,11 @@ assert.equal(posterField?.options?.media, 'site_images');
 assert.deepEqual(posterField?.options?.extensions, ['avif', 'gif', 'jpeg', 'jpg', 'png', 'svg', 'webp']);
 assert.equal(posterField?.options?.rename, 'safe');
 
+const showcase = appCollection.fields.find((field) => field.name === 'showcase');
+assert.deepEqual(
+  showcase.fields.map((field) => field.name),
+  ['order', 'effect', 'backdrop', 'video', 'externalUrl']
+);
 const contentField = appCollection.fields.find((field) => field.name === 'content');
 assert.deepEqual(
   new Set(contentField.fields.map((field) => field.name)),
