@@ -94,7 +94,23 @@ assert.deepEqual(uploadedFileField?.options?.categories, ['video']);
 assert.deepEqual(uploadedFileField?.options?.extensions, ['mp4']);
 assert.equal(uploadedFileField?.options?.rename, 'safe');
 assert.equal(externalUrlField?.type, 'string');
-assert.equal(externalUrlField?.pattern?.regex, '^(https://.+)?$');
+const videoPattern = new RegExp(externalUrlField.pattern.regex);
+for (const url of [
+  '',
+  'https://cdn.example.org/video.mp4',
+  'https://player.vimeo.com/progressive_redirect/playback/123',
+])
+  assert.ok(videoPattern.test(url), url);
+for (const url of [
+  'https://youtu.be/abc',
+  'https://www.youtube.com/watch?v=abc',
+  'https://vimeo.com/123',
+  'https://player.vimeo.com/video/123',
+  'https://cdn.example.org/my video.mp4',
+  'https://cdn.example.org/a\\b.mp4',
+  'https:foo',
+])
+  assert.ok(!videoPattern.test(url), url);
 assert.equal(posterField?.type, 'image');
 assert.equal(posterField?.options?.media, 'site_images');
 assert.deepEqual(posterField?.options?.extensions, ['avif', 'gif', 'jpeg', 'jpg', 'png', 'svg', 'webp']);
@@ -119,6 +135,10 @@ const showcase = appCollection.fields.find((field) => field.name === 'showcase')
 assert.deepEqual(
   showcase.fields.map((field) => field.name),
   ['order', 'effect', 'backdrop', 'video', 'externalUrl']
+);
+assert.deepEqual(
+  showcase.fields.find((field) => field.name === 'externalUrl').pattern.regex,
+  externalUrlField.pattern.regex
 );
 const contentField = appCollection.fields.find((field) => field.name === 'content');
 assert.deepEqual(

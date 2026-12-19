@@ -47,4 +47,5 @@ export function setupScenes() {
   }
   sync();
   motion.addEventListener('change', sync);
+  document.documentElement.dataset.scripting = 'ready';
 }
