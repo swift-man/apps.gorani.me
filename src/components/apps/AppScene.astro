@@ -120,7 +120,17 @@ const controls = {
     </div>
     <label class="scrubber" hidden>
       {controls[app.detailScene][locale]}
-      <input type="range" min="0" max="100" value="100" autocomplete="off" data-scene-range />
+      <input
+        type="range"
+        min="0"
+        max="100"
+        value="100"
+        autocomplete="off"
+        data-scene-range={controls[app.detailScene][locale]}
+        data-captions={app.detailScene === 'gallery'
+          ? JSON.stringify(app.screenshots.map((shot) => shot.label[locale]))
+          : undefined}
+      />
     </label>
   </div>
 </div>
@@ -130,6 +140,21 @@ const controls = {
     const stage = input.closest<HTMLElement>('[data-product]');
     const label = input.closest('label');
     if (!stage || !label) continue;
+    const captions: string[] = JSON.parse(input.dataset.captions || '[]');
+    const keys = Array.from(stage.querySelectorAll('kbd'), (key) => key.textContent);
+    const describe = () => {
+      const time = input.valueAsNumber / 100;
+      const index = Math.round(Math.min(1, Math.max(0, (time - 0.21) * 1.38)) * (captions.length - 1));
+      const typed = keys.filter((_, i) => (time - 0.19) * 1.88 >= ((i + 1) / keys.length) * 0.74).join('');
+      const detail = captions[index] || typed || (time === 1 && stage.querySelector('.right')?.textContent);
+      input.setAttribute(
+        'aria-valuetext',
+        [input.dataset.sceneRange, input.value + '%', detail].filter(Boolean).join(', ')
+      );
+    };
+    input.addEventListener('scene-progress', describe);
+    input.addEventListener('input', describe);
+    describe();
     input.addEventListener('input', () => stage.style.setProperty('--preview', String(input.valueAsNumber / 100)));
     label.hidden = false;
   }

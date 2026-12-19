@@ -1,5 +1,10 @@
 import { expect, test } from 'vitest';
-import { progress, journeyProgress, productProgress } from '../src/scripts/scroll-scenes';
+import { progress, journeyProgress, productProgress, flowingProgress } from '../src/scripts/scroll-scenes';
+
+test('flowing previews clamp and reverse even in short windows', () => {
+  expect([900, 310, -90, 310].map((top) => flowingProgress(top, 300, 800, 0))).toEqual([0, 0.5, 1, 0.5]);
+  expect(flowingProgress(0, 300, 60, 71)).toBe(0);
+});
 
 test('product preview spans the actual sticky distance in either direction', () => {
   expect([100, 71, -729, -1529, -1729, -729].map((top) => productProgress(top, 2329, 729, 71))).toEqual([
