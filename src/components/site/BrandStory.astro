@@ -1,7 +1,6 @@
 ---
 import { siteConfig, type Locale } from '~/config/site';
-import { getApp } from '~/data/apps';
-import { APP_SLUGS } from '~/data/app-slugs';
+import { featuredApps as apps } from '~/data/apps';
 import { getUI } from '~/data/i18n';
 import { appPath, localizedPath } from '~/utils/site';
 import Horizon from './Horizon.astro';
@@ -13,7 +12,6 @@ interface Props {
 const { locale } = Astro.props;
 const t = getUI(locale);
 const { scrollMotion, videoZoom, homeVideo, slogan } = siteConfig;
-const apps = APP_SLUGS.map((slug) => getApp(slug)!);
 ---
 
 <div class="brand-story">
@@ -39,7 +37,7 @@ const apps = APP_SLUGS.map((slug) => getApp(slug)!);
             <HomeVideo video={homeVideo} label={t.highlightVideoLabel} fallbackText={t.homeVideoFallback} />
           </div>
         ) : (
-          <nav class="ribbon" aria-label={t.appCollectionLabel}>
+          <nav class:list={['ribbon', { catalog: apps.length > 4 }]} aria-label={t.appCollectionLabel}>
             {apps.map((app, i) => (
               <a href={localizedPath(locale, appPath(app.slug))} style={`--offset:${i - (apps.length - 1) / 2}`}>
                 <img src={app.icon} alt={app.name} width="160" height="160" />
@@ -505,5 +503,25 @@ const apps = APP_SLUGS.map((slug) => getApp(slug)!);
     .chapter {
       --cut: var(--progress, 1);
     }
+  }
+  .panorama .ribbon.catalog {
+    justify-content: safe center;
+    gap: clamp(12px, 2vw, 32px);
+    overflow-x: auto;
+    padding: 24px 5vw;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+  }
+  .panorama .ribbon.catalog a {
+    flex: none;
+    width: clamp(52px, 11vw, 96px);
+    scroll-snap-align: center;
+    transform: translateY(calc(-8% * var(--travel))) rotate(calc(5deg * (1 - var(--travel))));
+  }
+  .panorama .catalog a:nth-child(even) {
+    rotate: -6deg;
+  }
+  [data-scene='journey'] .catalog img {
+    animation-delay: 0.4s;
   }
 </style>

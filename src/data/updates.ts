@@ -1,6 +1,6 @@
 import type { Locale } from '~/config/site';
 import { assertIsoDate } from '~/utils/iso-date.mjs';
-import type { AppSlug } from './app-slugs';
+import { APP_SLUGS, type AppSlug } from './app-slugs';
 
 export interface AppUpdate {
   appSlug: AppSlug;
@@ -43,6 +43,7 @@ const rawUpdates: AppUpdate[] = [
 ];
 
 for (const update of rawUpdates) {
+  if (!APP_SLUGS.includes(update.appSlug)) throw new Error(`Unknown app in updates: ${update.appSlug}`);
   assertIsoDate(update.date, `Update ${update.appSlug}@${update.version} date`);
 }
 

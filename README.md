@@ -71,7 +71,7 @@ src/
 ├─ config/site.ts              # 사이트 URL, 이메일, 언어, 개인정보 날짜
 ├─ data/site.json              # Pages CMS에서 편집하는 메인 동영상 설정
 ├─ data/site-schema.ts         # 사이트 설정 타입과 런타임 검증
-├─ data/app-slugs.ts           # 앱 식별자 단일 목록과 타입
+├─ data/app-slugs.ts           # JSON 파일명에서 앱 URL 자동 추출
 ├─ data/app-schema.ts          # 앱 JSON 타입과 런타임 검증
 ├─ data/apps.ts                # 앱별 JSON 로더
 ├─ data/apps/*.json            # 앱 정보와 세 언어 콘텐츠
@@ -102,15 +102,12 @@ https://apps.gorani.me/answer-by-chance
 
 ## 새 앱 추가
 
-1. `src/data/app-slugs.ts`의 `APP_SLUGS`에 새 slug를 등록합니다.
-2. 기존 JSON 파일을 참고해 `src/data/apps/<slug>.json`을 추가합니다.
-3. `public/images/apps/<slug>/`에 아래 이미지를 추가합니다.
-4. 필요하면 `src/data/updates.ts`에 첫 업데이트를 추가합니다.
-5. 검증한 개인정보처리방침을 `src/data/privacy.ts`에 추가하고 `privacyStatus`를 `published`로 설정합니다.
+1. 영문 소문자·숫자·하이픈으로 slug를 정합니다. `blog`, `apps`, `privacy`, `support`, `updates`, 언어 코드 등 기존 경로는 사용할 수 없습니다.
+2. `public/images/apps/<slug>/`에 이미지를 준비하고 Pages CMS → **앱 콘텐츠 → 새 항목**에서 앱 정보와 번역을 입력합니다. 또는 `src/data/apps/<slug>.json`을 직접 추가합니다.
+3. 홈 쇼케이스에서 순서를 설정합니다(작은 숫자 먼저, 기본 999). 출시 전에는 Coming Soon을 선택하고 App Store URL을 비워 둡니다.
+4. 개인정보처리방침은 검토 중으로 두고, 검증한 문서를 `src/data/privacy.ts`에 추가한 뒤에만 공개로 전환합니다. 업데이트는 `src/data/updates.ts`에 추가합니다.
 
-앱 상세·지원 경로는 앱 데이터에서 자동 생성됩니다. 업데이트와 블로그의 앱 참조도 `APP_SLUGS`를 기준으로 검사되며, 등록되지 않았거나 앱 데이터가 누락된 slug는 빌드 오류가 됩니다. 개인정보 경로는 `privacyStatus: 'published'`인 앱에만 생성됩니다.
-
-Pages CMS에서는 실수로 URL이 바뀌거나 앱이 삭제되지 않도록 기존 앱의 생성·이름 변경·삭제를 비활성화했습니다. 새 앱 등록은 위 절차로 코드와 이미지를 함께 준비한 뒤 UI 편집 대상으로 자동 표시됩니다.
+파일명과 slug가 일치해야 합니다. 생성 후 slug를 바꾸지 마세요. 이름 변경과 삭제는 CMS에서 차단됩니다. 별도 목록 수정 없이 홈, 상세, 지원 경로가 생성됩니다.
 
 ## Pages CMS로 사이트와 앱 콘텐츠 수정
 
@@ -163,7 +160,7 @@ og.webp            1200×630
 
 - **사이트 설정** → 언어별 브랜드 슬로건, 스크롤 애니메이션, 메인 영상 확대 효과를 설정합니다. 메인 영상이 꺼져 있으면 산과 고라니가 등장하는 풍경 위에 앱 아이콘을 표시합니다. 앱별 영상이 없으면 Hero 이미지와 처음 두 스크린샷을 겹쳐 보여줍니다.
 - **앱 콘텐츠** → 앱 선택 → **홈 쇼케이스**에서 배경(theme/paper/night), 효과(zoom/rise/tilt/still), MP4 업로드 또는 외부 직접 링크를 설정합니다. 외부 링크 → 업로드 파일 → Hero 이미지 순으로 사용합니다. 영상은 직접 재생하며 Hero 이미지를 포스터로 사용합니다.
-- 앱별 강조 문구는 **다국어 콘텐츠 → 제목**, 대표 이미지는 **Hero 이미지**에서 바꿉니다. 홈 노출 순서는 `src/data/app-slugs.ts`를 따릅니다.
+- 앱별 강조 문구는 **다국어 콘텐츠 → 제목**, 대표 이미지는 **Hero 이미지**에서 바꿉니다. 홈 노출 순서는 앱별 `showcase.order`를 따릅니다.
 - 작은 화면에서는 고정 구간을 없애고, 동작 줄이기 설정에서는 스크롤 연출을 끕니다. JavaScript가 없어도 앱 링크와 영상 컨트롤을 사용할 수 있습니다.
 
 ## 메인 동영상 설정
