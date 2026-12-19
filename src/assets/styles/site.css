@@ -866,6 +866,11 @@ p {
 .app-theme-page main :is(section[id], :focus) {
   scroll-margin-top: calc(var(--header-height) + 100px);
 }
+@media (max-height: 480px) {
+  .app-theme-page main :is(section[id], :focus) {
+    scroll-margin-top: var(--header-height);
+  }
+}
 .app-section {
   border-top: 1px solid color-mix(in srgb, var(--app-ink) 15%, transparent);
 }
