@@ -46,6 +46,7 @@
   "appStoreUrl": "https://apps.apple.com/app/id6778007028",
   "status": "released",
   "showcase": { "order": 30, "effect": "rise", "backdrop": "theme", "video": "", "externalUrl": "" },
+  "detailScene": "typing",
   "theme": "wordrush",
   "appleServices": ["Game Center"],
   "privacyStatus": "published",

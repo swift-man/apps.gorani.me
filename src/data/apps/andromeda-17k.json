@@ -46,6 +46,7 @@
   "appStoreUrl": "https://apps.apple.com/app/id6786789129",
   "status": "released",
   "showcase": { "order": 20, "effect": "zoom", "backdrop": "theme", "video": "", "externalUrl": "" },
+  "detailScene": "cosmos",
   "theme": "andromeda",
   "appleServices": ["MusicKit"],
   "privacyStatus": "published",

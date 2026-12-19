@@ -5,7 +5,7 @@ import { optionalLocalVideoPath, optionalHttpsUrl } from './site-schema';
 import { APP_SLUGS } from './app-slugs';
 
 export const APP_STATUSES = ['released', 'coming-soon'] as const;
-export const APP_THEMES = ['assetscaler', 'andromeda', 'wordrush', 'answerbychance'] as const;
+export const APP_THEMES = ['neutral', 'assetscaler', 'andromeda', 'wordrush', 'answerbychance'] as const;
 export const APP_PLATFORM_GROUPS = ['macos', 'mobile', 'tv'] as const;
 export const APPLE_SERVICES = ['MusicKit', 'Game Center'] as const;
 export const PRIVACY_STATUSES = ['published', 'pending'] as const;
@@ -105,7 +105,11 @@ export const appSchema = z
         externalUrl: optionalHttpsUrl,
       })
       .strict(),
-    theme: z.enum(APP_THEMES),
+    detailScene: z.preprocess(
+      (value) => (value == null || value === '' ? 'gallery' : value),
+      z.enum(['gallery', 'scale', 'cosmos', 'typing', 'book'])
+    ),
+    theme: z.preprocess((value) => (value == null || value === '' ? 'neutral' : value), z.enum(APP_THEMES)),
     appleServices: z
       .array(z.enum(APPLE_SERVICES))
       .nullish()

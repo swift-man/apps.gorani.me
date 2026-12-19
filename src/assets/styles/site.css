@@ -362,6 +362,16 @@ p {
   position: relative;
   z-index: 1;
 }
+.app-card--neutral {
+  --card-bg: var(--surface-2);
+  --card-ink: #18191c;
+  --card-border: #ffffff;
+  --card-glow: #b0c4d8;
+}
+:root[data-theme='dark'] .app-card--neutral {
+  --card-ink: #f5f5f2;
+  --card-border: #111214;
+}
 .app-card--assetscaler {
   --card-bg: linear-gradient(140deg, #f5f9ff, #dceaff);
   --card-ink: #10244b;

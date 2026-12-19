@@ -46,6 +46,7 @@
   "appStoreUrl": null,
   "status": "coming-soon",
   "showcase": { "order": 40, "effect": "tilt", "backdrop": "theme", "video": "", "externalUrl": "" },
+  "detailScene": "book",
   "theme": "answerbychance",
   "appleServices": [],
   "privacyStatus": "pending",

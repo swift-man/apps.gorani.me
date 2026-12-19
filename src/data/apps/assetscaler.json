@@ -46,6 +46,7 @@
   "appStoreUrl": "https://apps.apple.com/app/id6788854131",
   "status": "released",
   "showcase": { "order": 10, "effect": "tilt", "backdrop": "theme", "video": "", "externalUrl": "" },
+  "detailScene": "scale",
   "theme": "assetscaler",
   "appleServices": [],
   "privacyStatus": "published",

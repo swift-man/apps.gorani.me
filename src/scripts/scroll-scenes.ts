@@ -18,6 +18,8 @@ export function setupScenes() {
     const viewport = window.innerHeight;
     const values = scenes.map((scene) => {
       const { top, height } = scene.getBoundingClientRect();
+      if (scene.dataset.scene === 'reveal')
+        return progress(top, Math.min(height, viewport), viewport, false).toFixed(4);
       if (scene.dataset.scene === 'journey') return journeyProgress(top, viewport).toFixed(4);
       return progress(top, height, viewport, scene.dataset.scene === 'hero').toFixed(4);
     });
@@ -32,6 +34,8 @@ export function setupScenes() {
   function sync() {
     if (motion.matches) {
       paint();
+      // The first style write enables sticky spacers, changing later scene offsets.
+      queue();
       window.addEventListener('scroll', queue, { passive: true });
       window.addEventListener('resize', queue);
     } else {

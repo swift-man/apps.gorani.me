@@ -14,11 +14,30 @@ const letters = Array.from(words[locale]);
 ---
 
 <div class="sequence" data-scene={motion ? 'product' : undefined} aria-hidden="true">
-  <div class="stage" data-product={app.slug}>
+  <div class="stage" data-product={app.detailScene}>
     <div class="direction"><span>{app.name}</span><span class="beat">{app.content[locale].features[0]}</span></div>
     <div class="edit-line"></div>
     {
-      app.slug === 'assetscaler' && (
+      app.detailScene === 'gallery' && (
+        <div class="montage">
+          <div class="halo" />
+          <img class="mark" src={app.icon} width="180" height="180" alt="" loading="lazy" />
+          {app.screenshots.map((shot, i) => (
+            <img
+              class="still"
+              style={`--index:${i};--last:${app.screenshots.length - 1}`}
+              width={shot.width}
+              height={shot.height}
+              src={shot.src}
+              loading="lazy"
+              alt=""
+            />
+          ))}
+        </div>
+      )
+    }
+    {
+      app.detailScene === 'scale' && (
         <div class="exports">
           <span class="target" />
           <svg class="cursor" viewBox="0 0 40 46">
@@ -35,7 +54,7 @@ const letters = Array.from(words[locale]);
       )
     }
     {
-      app.slug === 'andromeda-17k' && (
+      app.detailScene === 'cosmos' && (
         <div class="sky">
           <img src={app.heroImage} width={app.heroSize.width} height={app.heroSize.height} alt="" loading="lazy" />
           <svg class="stars" viewBox="0 0 1100 650" preserveAspectRatio="xMidYMid slice">
@@ -54,7 +73,7 @@ const letters = Array.from(words[locale]);
       )
     }
     {
-      app.slug === 'word-rush' && (
+      app.detailScene === 'typing' && (
         <div class="rush">
           <div class="speed-lines" />
           <div class="combo">×{letters.length}</div>
@@ -73,7 +92,7 @@ const letters = Array.from(words[locale]);
       )
     }
     {
-      app.slug === 'answer-by-chance' && (
+      app.detailScene === 'book' && (
         <div class="book">
           <>
             <div class="page left">?</div>
@@ -214,7 +233,7 @@ const letters = Array.from(words[locale]);
     transform: scaleX(var(--p));
     margin-top: 40px;
   }
-  .stage[data-product='answer-by-chance'] {
+  .stage[data-product='book'] {
     background: radial-gradient(ellipse at 35% 20%, #fff4de, #c8ad89);
     color: #422a15;
   }
@@ -286,7 +305,7 @@ const letters = Array.from(words[locale]);
     transform-origin: left;
     transform: scaleX(var(--time));
   }
-  .stage[data-product='assetscaler'] {
+  .stage[data-product='scale'] {
     background: radial-gradient(ellipse, #fff 10%, #d6e9ff);
     color: #10244b;
   }
@@ -327,7 +346,7 @@ const letters = Array.from(words[locale]);
     --pop: clamp(0, var(--end) * 2 - (var(--scale) - 1) * 0.5, 1);
     transform: scale(calc(var(--pop) + min(var(--pop), 1 - var(--pop)) * 0.6));
   }
-  .stage[data-product='andromeda-17k'] {
+  .stage[data-product='cosmos'] {
     color: white;
   }
   .stars,
@@ -411,7 +430,7 @@ const letters = Array.from(words[locale]);
   .right {
     color: rgb(66 42 21 / var(--end));
   }
-  .stage[data-product='answer-by-chance']::before {
+  .stage[data-product='book']::before {
     content: '';
     position: absolute;
     inset: -50%;
@@ -428,5 +447,47 @@ const letters = Array.from(words[locale]);
     .combo {
       margin-bottom: 16px;
     }
+  }
+
+  .montage {
+    position: absolute;
+    inset: 16% 6%;
+    display: grid;
+    place-items: center;
+    perspective: 1200px;
+  }
+  .halo {
+    position: absolute;
+    width: min(78vw, 64svh);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--app-accent), transparent 70%);
+    opacity: 0.38;
+    transform: scale(calc(0.5 + 1.5 * var(--time)));
+  }
+  .mark,
+  .still {
+    position: absolute;
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    box-shadow: 0 20px 60px #0003;
+  }
+  .mark {
+    width: min(30vw, 180px);
+    border-radius: 24%;
+    opacity: calc(1 - var(--start));
+    transform: scale(calc(0.65 + var(--start) * 0.7));
+  }
+  .still {
+    --play: calc(clamp(0, (var(--time) - 0.21) * 1.38, 1) * var(--last));
+    --distance: clamp(-1, var(--index) - var(--play), 1);
+    --away: max(var(--distance), -1 * var(--distance));
+    opacity: calc((1 - var(--away)) * var(--start));
+    transform: translateX(calc(var(--distance) * 45%)) rotateY(calc(-36deg * var(--distance)))
+      scale(calc(0.78 + 0.22 * var(--time) - 0.12 * var(--away)));
+    border-radius: 12px;
   }
 </style>

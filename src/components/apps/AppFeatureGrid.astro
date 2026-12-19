@@ -8,7 +8,7 @@ const { features } = Astro.props;
 <div class="feature-grid">
   {
     features.map((feature, index) => (
-      <article>
+      <article style={`--position:${index / features.length}`}>
         <span>{String(index + 1).padStart(2, '0')}</span>
         <h3>{feature}</h3>
       </article>

@@ -20,6 +20,7 @@ interface Props {
 }
 const { locale, app } = Astro.props;
 const t = getUI(locale);
+const scene = siteConfig.scrollMotion ? 'reveal' : undefined;
 const content = app.content[locale];
 const hasUpdates = updates.some((update) => update.appSlug === app.slug);
 const appUrl = absoluteUrl(siteConfig.siteUrl, localizedPath(locale, appPath(app.slug)));
@@ -73,15 +74,17 @@ const jsonLd = [
 >
   <AppHero app={app} locale={locale} />
   <AppScene app={app} locale={locale} motion={siteConfig.scrollMotion} />
-  <section class="section app-intro"><div class="shell narrow"><p>{content.longDescription}</p></div></section>
-  <section class="section app-section">
+  <section class="section app-intro" data-scene={scene}>
+    <div class="shell narrow"><p>{content.longDescription}</p></div>
+  </section>
+  <section class="section app-section highlights" data-scene={scene}>
     <div class="shell">
       <div class="section-heading"><p class="eyebrow">01</p><h2>{t.features}</h2></div><AppFeatureGrid
         features={content.features}
       />
     </div>
   </section>
-  <section class="section app-section screenshots-section">
+  <section class="section app-section screenshots-section" data-scene={scene}>
     <div class="shell">
       <div class="section-heading"><p class="eyebrow">02</p><h2>{t.screenshots}</h2></div><AppScreenshotGallery
         app={app}
@@ -91,10 +94,13 @@ const jsonLd = [
   </section>
   <section class="section app-section">
     <div class="shell">
-      <div class="section-heading"><p class="eyebrow">03</p><h2>{t.howItWorks}</h2></div><ol class="steps-grid">
+      <div class="section-heading"><p class="eyebrow">03</p><h2>{t.howItWorks}</h2></div><ol
+        class="steps-grid"
+        data-scene={scene}
+      >
         {
           content.steps.map((step, index) => (
-            <li>
+            <li style={`--position:${index / content.steps.length}`}>
               <>
                 <span>{index + 1}</span>
                 <div>
@@ -142,7 +148,7 @@ const jsonLd = [
       </section>
     )
   }
-  <section class="section app-final">
+  <section class="section app-final" data-scene={scene}>
     <div class="shell narrow">
       <img src={app.icon} width="96" height="96" alt="" loading="lazy" /><h2>{app.name}</h2><p>
         {content.shortDescription}
@@ -158,3 +164,42 @@ const jsonLd = [
     </div>
   </section>
 </SiteLayout>
+
+<style>
+  .app-intro {
+    overflow: clip;
+    --focus: var(--progress, 1);
+  }
+  .app-intro p {
+    transform: translateY(calc(40px * (1 - var(--focus)))) scale(calc(0.86 + 0.14 * var(--focus)));
+    color: color-mix(in srgb, var(--app-muted), var(--app-ink) calc(100% * var(--focus)));
+    text-wrap: balance;
+  }
+  .highlights,
+  .screenshots-section {
+    overflow: clip;
+  }
+  .highlights .section-heading,
+  .screenshots-section .section-heading {
+    transform: translateX(calc(-8% * (1 - var(--progress, 1))));
+  }
+  .steps-grid li,
+  .highlights :global(.feature-grid article) {
+    --appear: clamp(0, (var(--progress, 1) - var(--position) * 0.55) * 2.4, 1);
+    transform: perspective(850px) translateY(calc(45px * (1 - var(--appear))))
+      rotateX(calc(24deg * (1 - var(--appear))));
+    background: color-mix(in srgb, var(--app-surface) calc(100% * var(--appear)), transparent);
+  }
+  .screenshots-section :global(.screenshot-gallery) {
+    transform: perspective(1500px) rotateX(calc(22deg * (1 - var(--progress, 1))))
+      scale(calc(0.83 + 0.17 * var(--progress, 1)));
+    transform-origin: top;
+  }
+  .screenshots-section :global(.screenshot-gallery:focus-within) {
+    transform: none;
+  }
+  .app-final img {
+    transform: perspective(800px) rotateY(calc(-70deg * (1 - var(--progress, 1))))
+      scale(calc(0.6 + var(--progress, 1) * 0.4));
+  }
+</style>
