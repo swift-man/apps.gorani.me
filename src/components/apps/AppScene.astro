@@ -138,6 +138,8 @@ const controls = {
 </div>
 
 <script>
+  import { bookAnswerVisible } from '~/scripts/scroll-scenes';
+
   for (const input of document.querySelectorAll<HTMLInputElement>('[data-scene-range]')) {
     const stage = input.closest<HTMLElement>('[data-product]');
     const label = input.closest('label');
@@ -150,7 +152,8 @@ const controls = {
       const index = Math.round(Math.min(1, Math.max(0, (time - 0.21) * 1.38)) * (captions.length - 1));
       const typed = keys.filter((_, i) => (time - 0.19) * 1.88 >= ((i + 1) / keys.length) * 0.74).join('');
       const caption = time * 4 < 0.5 ? input.dataset.iconLabel : captions[index];
-      const detail = caption || typed || (time === 1 && stage.querySelector('.right')?.textContent);
+      const answer = bookAnswerVisible(input.valueAsNumber) && stage.querySelector('.right')?.textContent;
+      const detail = caption || typed || answer;
       input.setAttribute('aria-valuetext', [input.value + '%', detail].filter(Boolean).join(', '));
     };
     input.addEventListener('scene-progress', describe);

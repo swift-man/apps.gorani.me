@@ -1,5 +1,15 @@
 import { expect, test } from 'vitest';
-import { progress, journeyProgress, productProgress, flowingProgress } from '../src/scripts/scroll-scenes';
+import {
+  progress,
+  journeyProgress,
+  productProgress,
+  flowingProgress,
+  bookAnswerVisible,
+} from '../src/scripts/scroll-scenes';
+
+test('book answer is announced at full opacity and hidden on rewind', () => {
+  expect([97, 98, 99, 100, 97].map(bookAnswerVisible)).toEqual([false, true, true, true, false]);
+});
 
 test('flowing previews clamp and reverse even in short windows', () => {
   expect([900, 310, -90, 310].map((top) => flowingProgress(top, 300, 800, 0))).toEqual([0, 0.5, 1, 0.5]);

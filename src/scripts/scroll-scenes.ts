@@ -8,6 +8,11 @@ export function journeyProgress(top: number, viewport: number, header = 71) {
   return Math.min(1, Math.max(0, (header - top) / (viewport * 0.85)));
 }
 
+// The book text reaches full opacity when CSS --end = (time - 0.73) * 4 reaches 1.
+export function bookAnswerVisible(percent: number) {
+  return percent >= 98;
+}
+
 export function productProgress(top: number, height: number, stageHeight: number, header: number) {
   return Math.max(0, Math.min(1, (header - top) / Math.max(1, height - stageHeight)));
 }
