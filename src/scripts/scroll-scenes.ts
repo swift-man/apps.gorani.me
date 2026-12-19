@@ -1,6 +1,6 @@
 // Read geometry together, then write one progress property per visible scene.
 export function progress(top: number, height: number, viewport: number, hero: boolean) {
-  const distance = hero ? viewport * 0.46 : Math.max(height - viewport * 0.35, 1);
+  const distance = hero ? viewport * 0.46 : Math.max(height - viewport * 0.35, viewport * 0.55, 1);
   return Math.min(1, Math.max(0, (hero ? 71 - top : viewport * 0.85 - top) / distance));
 }
 

@@ -1,0 +1,227 @@
+---
+import type { Locale } from '~/config/site';
+import type { AppInfo } from '~/data/apps';
+
+interface Props {
+  app: AppInfo;
+  locale: Locale;
+  motion: boolean;
+}
+const { app, locale, motion } = Astro.props;
+const words = { ko: '달빛', en: 'MOON', ja: '月光' };
+const answers = { ko: '천천히 가도 괜찮아.', en: 'Take your time.', ja: 'ゆっくりでいい。' };
+const letters = Array.from(words[locale]);
+---
+
+<div class="sequence" data-scene={motion ? 'product' : undefined} aria-hidden="true">
+  <div class="stage" data-product={app.slug}>
+    {
+      app.slug === 'assetscaler' && (
+        <div class="exports">
+          {[1, 2, 3].map((scale) => (
+            <div style={`--scale:${scale}`}>
+              <img src={app.icon} loading="lazy" alt="" width="260" height="260" />
+              <b>@{scale}x</b>
+            </div>
+          ))}
+        </div>
+      )
+    }
+    {
+      app.slug === 'andromeda-17k' && (
+        <div class="sky">
+          <img src={app.heroImage} width={app.heroSize.width} height={app.heroSize.height} alt="" loading="lazy" />
+          <span>21:17</span>
+        </div>
+      )
+    }
+    {
+      app.slug === 'word-rush' && (
+        <div class="rush">
+          <div class="score">
+            {letters.map((_, i) => (
+              <span style={`--step:${(i + 1) / letters.length}`}>+100 </span>
+            ))}
+          </div>
+          <div class="keys">
+            {letters.map((letter, i) => (
+              <kbd style={`--step:${(i + 1) / letters.length}`}>{letter}</kbd>
+            ))}
+          </div>
+          <div class="track" />
+        </div>
+      )
+    }
+    {
+      app.slug === 'answer-by-chance' && (
+        <div class="book">
+          <>
+            <div class="page left">?</div>
+            <div class="page right">{answers[locale]}</div>
+            <div class="leaf" />
+          </>
+        </div>
+      )
+    }
+  </div>
+</div>
+<script>
+  import { setupScenes } from '~/scripts/scroll-scenes';
+  setupScenes();
+</script>
+<style>
+  .sequence {
+    overflow: clip;
+    --p: var(--progress, 1);
+  }
+  .stage {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: clamp(300px, 60vw, 80svh);
+    background: var(--app-surface);
+    overflow: hidden;
+  }
+  @media (min-width: 901px) and (min-height: 650px) and (prefers-reduced-motion: no-preference) {
+    .sequence[data-scene] {
+      --p: clamp(0, (var(--progress, 1) - 0.28) * 1.55, 1);
+    }
+    .sequence[data-scene]::after {
+      content: '';
+      display: block;
+      height: 60svh;
+    }
+    .sequence[data-scene] .stage {
+      position: sticky;
+      top: 71px;
+      height: calc(100svh - 71px);
+    }
+  }
+  .exports {
+    display: flex;
+    align-items: end;
+    gap: min(8vw, 9svh);
+  }
+  .exports div {
+    display: grid;
+    justify-items: center;
+    gap: 20px;
+    width: min(20vw, 26svh);
+    transform: translateX(calc((2 - var(--scale)) * (100% + min(8vw, 9svh)) * (1 - var(--p))));
+  }
+  .exports img {
+    width: 100%;
+    transform-origin: bottom;
+    transform: scale(calc(1 - (3 - var(--scale)) * var(--p) / 3));
+    box-shadow: 0 1em 2em #1234;
+    border-radius: 24%;
+  }
+  .exports b {
+    font-size: clamp(1rem, 3vw, 3rem);
+    opacity: var(--p);
+  }
+  .sky,
+  .sky img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .sky {
+    display: grid;
+    place-items: center;
+    background: #040412;
+  }
+  .sky img {
+    object-fit: cover;
+    transform: scale(calc(1.24 + var(--p) * 0.45));
+    opacity: calc(0.8 - var(--p) * 0.26);
+  }
+  .sky span {
+    position: relative;
+    color: white;
+    font-size: clamp(4rem, 15vw, 13rem);
+    letter-spacing: -0.06em;
+    font-weight: 200;
+    opacity: var(--p);
+    text-shadow: 0 0 40px #000;
+  }
+  .rush {
+    width: min(80vw, 820px);
+    color: var(--app-accent);
+  }
+  .keys,
+  .score {
+    display: flex;
+    gap: 2vw;
+  }
+  .score {
+    font: 600 clamp(1rem, 3vw, 2rem) monospace;
+    margin-bottom: 24px;
+  }
+  .score span,
+  .keys kbd {
+    flex: 1;
+    text-align: center;
+    --hit: clamp(0, (var(--p) - var(--step) * 0.74) * 12, 1);
+  }
+  .score span {
+    opacity: var(--hit);
+  }
+  .keys kbd {
+    font: 750 clamp(2rem, 10vw, 8rem) system-ui;
+    line-height: 1.6;
+    border: 1px solid currentColor;
+    border-radius: 12px;
+    opacity: calc(0.22 + var(--hit) * 0.78);
+    transform: translateY(calc(8% * (1 - var(--hit))));
+  }
+  .track {
+    height: 4px;
+    background: currentColor;
+    transform-origin: left;
+    transform: scaleX(var(--p));
+    margin-top: 40px;
+  }
+  .stage[data-product='answer-by-chance'] {
+    background: radial-gradient(ellipse at 35% 20%, #fff4de, #c8ad89);
+  }
+  .book {
+    display: flex;
+    position: relative;
+    width: min(82vw, 98svh, 940px);
+    aspect-ratio: 1.72;
+    perspective: 1600px;
+    box-shadow:
+      0 24px 50px #4f270940,
+      0 5px #dfcba8,
+      0 9px #774324;
+  }
+  .page,
+  .leaf {
+    width: 50%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(90deg, #dbc8aa, #fff9eb 12%, #f6e9d0);
+    font:
+      italic clamp(1rem, 2.65vw, 2rem) Georgia,
+      serif;
+    color: #422a15;
+    text-align: center;
+    padding: 5%;
+    word-break: keep-all;
+  }
+  .left {
+    background: linear-gradient(90deg, #f6e9d0, #fff9eb 86%, #dbc8aa);
+    font-size: clamp(3rem, 10vw, 9rem);
+  }
+  .leaf {
+    position: absolute;
+    right: 0;
+    transform-origin: left;
+    transform: rotateY(calc(-178deg * var(--p)));
+    background: linear-gradient(90deg, #cfb793, #fff8e9 10%, #f4e6c8);
+    box-shadow: 4px 0 12px #583b1626;
+  }
+</style>

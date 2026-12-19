@@ -1,4 +1,5 @@
 ---
+import AppScene from '~/components/apps/AppScene.astro';
 import AppFAQ from '~/components/apps/AppFAQ.astro';
 import AppFeatureGrid from '~/components/apps/AppFeatureGrid.astro';
 import AppHero from '~/components/apps/AppHero.astro';
@@ -71,6 +72,7 @@ const jsonLd = [
   bodyClass={`app-theme-page app-theme--${app.theme}`}
 >
   <AppHero app={app} locale={locale} />
+  <AppScene app={app} locale={locale} motion={siteConfig.scrollMotion} />
   <section class="section app-intro"><div class="shell narrow"><p>{content.longDescription}</p></div></section>
   <section class="section app-section">
     <div class="shell">
