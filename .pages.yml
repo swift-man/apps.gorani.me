@@ -245,8 +245,10 @@ content:
         label: URL slug
         type: string
         required: true
-        description: 새 앱의 영문 소문자 URL입니다. 생성 후 변경하지 마세요.
-        pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$'
+        description: 새 앱의 영문 소문자 URL입니다. 생성 시 파일명으로 확정되며 이후 이 값을 수정해도 URL은 변경되지 않습니다.
+        pattern:
+          regex: '^(?!(?:apps|updates|support|privacy|blog|404|index|images|videos|ko|en|ja)$)[a-z0-9]+(?:-[a-z0-9]+)*$'
+          message: 예약 경로를 제외한 영문 소문자, 숫자, 하이픈만 사용하세요.
       - name: name
         label: 앱 이름
         type: string

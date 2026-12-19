@@ -54,6 +54,7 @@ function resolveFields(field) {
 
 function assertEditorCoversValue(fields, value, fieldPath) {
   assert.ok(Array.isArray(fields), `${fieldPath} must define editor fields`);
+  // Pages CMS omits optional fields that have never been set on new entries.
   assert.deepEqual(
     new Set(Object.keys(value)),
     new Set(fields.filter((field) => field.required || field.name in value).map((field) => field.name)),
@@ -99,6 +100,21 @@ assert.equal(posterField?.options?.media, 'site_images');
 assert.deepEqual(posterField?.options?.extensions, ['avif', 'gif', 'jpeg', 'jpg', 'png', 'svg', 'webp']);
 assert.equal(posterField?.options?.rename, 'safe');
 
+const slugPattern = new RegExp(appCollection.fields.find((field) => field.name === 'slug').pattern.regex);
+for (const slug of [
+  'apps',
+  'updates',
+  'support',
+  'privacy',
+  'blog',
+  '404',
+  'index',
+  'images',
+  'videos',
+  ...Object.keys(LOCALE_METADATA),
+])
+  assert.ok(!slugPattern.test(slug));
+assert.ok(slugPattern.test('blog-reader'));
 const showcase = appCollection.fields.find((field) => field.name === 'showcase');
 assert.deepEqual(
   showcase.fields.map((field) => field.name),
@@ -113,7 +129,6 @@ assert.deepEqual(
 
 for (const filename of appFiles) {
   const app = JSON.parse(readFileSync(path.join('src/data/apps', filename), 'utf8'));
-  assert.equal(app.slug, filename.replace(/\.json$/, ''), `${filename} slug must match its filename`);
   assertEditorCoversValue(appCollection.fields, app, filename);
   assert.deepEqual(
     new Set(Object.keys(app.content)),

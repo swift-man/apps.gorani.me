@@ -1,3 +1,4 @@
+import { LOCALE_METADATA } from '../config/locales.mjs';
 import { z } from 'astro/zod';
 
 export const HOME_VIDEO_SOURCE_MODES = ['upload', 'external'] as const;
@@ -38,6 +39,7 @@ export const optionalHttpsUrl = emptyStringWhenMissing(
     .trim()
     .refine((value) => {
       if (value === '') return true;
+      if (!/^https:\/\/[^/\\\s]/i.test(value) || /[\\\s]/.test(value)) return false;
       try {
         const url = new URL(value);
         return url.protocol === 'https:' && !isKnownVideoPageUrl(url);
@@ -73,7 +75,12 @@ export const siteContentSchema = z
     scrollMotion: z.boolean(),
     videoZoom: z.boolean(),
     slogan: z
-      .object({ ko: z.string().trim().min(1), en: z.string().trim().min(1), ja: z.string().trim().min(1) })
+      .object(
+        Object.fromEntries(Object.keys(LOCALE_METADATA).map((locale) => [locale, z.string().trim().min(1)])) as Record<
+          keyof typeof LOCALE_METADATA,
+          z.ZodString
+        >
+      )
       .strict(),
     homeVideo: z
       .object({
