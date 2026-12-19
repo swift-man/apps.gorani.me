@@ -168,6 +168,25 @@ content:
             type: boolean
             required: true
             description: 켜면 앱 아이콘 영역 대신 선택한 동영상이 표시됩니다.
+          - name: scrub
+            label: 스크롤 연동
+            type: boolean
+            default: false
+            description: 켜면 스크롤로 재생 위치를 조절합니다. 자동 재생·반복·음소거·컨트롤 설정 대신 적용됩니다.
+          - name: hold
+            label: 스크롤 고정 거리
+            type: select
+            default: medium
+            options:
+              values:
+                - name: 'off'
+                  label: 고정 안 함
+                - name: short
+                  label: 짧게 (화면 1개)
+                - name: medium
+                  label: 보통 (화면 2개)
+                - name: long
+                  label: 길게 (화면 3개)
           - name: sourceMode
             label: 동영상 입력 방식
             type: select
@@ -220,7 +239,7 @@ content:
             label: 재생 컨트롤 표시
             type: boolean
             required: true
-            description: 자동 재생을 끄면 반드시 켜야 합니다. 동작 줄이기 사용자는 자동으로 컨트롤이 표시됩니다.
+            description: 일반 재생에서 자동 재생을 끄면 반드시 켜야 합니다. 동작 줄이기 사용자는 자동으로 컨트롤이 표시됩니다.
 
   - name: apps
     label: 앱 콘텐츠
@@ -340,6 +359,93 @@ content:
             pattern:
               regex: '^(?:https://(?!(?:[^/\\\s]+\.)?(?:youtube\.com|youtube-nocookie\.com|youtu\.be)(?=[:/?#]|$)|(?:www\.)?vimeo\.com(?=[:/?#]|$)|player\.vimeo\.com(?!/progressive_redirect/playback/)(?=[:/?#]|$))[^/\\\s?#][^\\\s]*)?$'
               message: 비워 두거나 https://로 시작하는 직접 MP4 주소를 입력하세요.
+      - name: detailVideo
+        label: 상세 페이지 동영상
+        type: object
+        fields:
+          - name: enabled
+            label: 동영상 사용
+            type: boolean
+            required: true
+            default: false
+            description: 켜면 앱 상세의 기본 스크롤 장면을 영상으로 교체합니다.
+          - name: scrub
+            label: 스크롤 연동
+            type: boolean
+            default: true
+            description: 켜면 스크롤로 재생 위치를 조절합니다. 자동 재생·반복·음소거·컨트롤 설정 대신 적용됩니다.
+          - name: hold
+            label: 스크롤 고정 거리
+            type: select
+            default: medium
+            options:
+              values:
+                - name: 'off'
+                  label: 고정 안 함
+                - name: short
+                  label: 짧게 (화면 1개)
+                - name: medium
+                  label: 보통 (화면 2개)
+                - name: long
+                  label: 길게 (화면 3개)
+          - name: sourceMode
+            label: 동영상 입력 방식
+            type: select
+            required: true
+            default: upload
+            options:
+              values:
+                - name: upload
+                  label: MP4 파일 업로드
+                - name: external
+                  label: 외부 MP4 링크
+          - name: uploadedFile
+            label: 업로드한 MP4 파일
+            type: file
+            description: 입력 방식이 파일 업로드일 때 사용합니다. 큰 파일은 외부 링크를 권장합니다.
+            options:
+              media: home_videos
+              categories: [video]
+              extensions: [mp4]
+              rename: safe
+          - name: externalUrl
+            label: 외부 MP4 URL
+            type: string
+            description: 입력 방식이 외부 링크일 때 사용하는 HTTPS 직접 재생 주소입니다. YouTube·Vimeo 페이지 주소는 사용할 수 없습니다.
+            pattern:
+              regex: '^(?:https://(?!(?:[^/\\\s]+\.)?(?:youtube\.com|youtube-nocookie\.com|youtu\.be)(?=[:/?#]|$)|(?:www\.)?vimeo\.com(?=[:/?#]|$)|player\.vimeo\.com(?!/progressive_redirect/playback/)(?=[:/?#]|$))[^/\\\s?#][^\\\s]*)?$'
+              message: 비워 두거나 https://로 시작하는 직접 MP4 주소를 입력하세요.
+          - name: poster
+            label: 포스터 이미지
+            type: image
+            description: 동영상이 로드되기 전 표시할 이미지를 선택합니다. 비워 둘 수 있습니다.
+            options:
+              media: site_images
+              categories: [image]
+              extensions: [avif, gif, jpeg, jpg, png, svg, webp]
+              rename: safe
+          - name: autoplay
+            label: 자동 재생
+            type: boolean
+            required: true
+            default: false
+            description: 자동 재생을 켜면 브라우저 호환성을 위해 음소거도 켜야 합니다.
+          - name: muted
+            label: 음소거
+            type: boolean
+            required: true
+            default: true
+          - name: loop
+            label: 반복 재생
+            type: boolean
+            required: true
+            default: false
+          - name: controls
+            label: 재생 컨트롤 표시
+            type: boolean
+            required: true
+            default: true
+            description: 일반 재생에서 자동 재생을 끄면 반드시 켜야 합니다. 동작 줄이기 사용자는 자동으로 컨트롤이 표시됩니다.
       - name: detailScene
         label: 상세 페이지 스크롤 연출
         type: select

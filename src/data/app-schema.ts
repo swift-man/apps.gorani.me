@@ -1,7 +1,7 @@
 import { z } from 'astro/zod';
 
 import { SUPPORTED_LOCALES, type Locale } from '~/config/site';
-import { optionalLocalVideoPath, optionalHttpsUrl } from './site-schema';
+import { optionalLocalVideoPath, optionalHttpsUrl, videoSchema } from './site-schema';
 import { APP_SLUGS } from './app-slugs';
 
 export const APP_STATUSES = ['released', 'coming-soon'] as const;
@@ -106,6 +106,22 @@ export const appSchema = z
         externalUrl: optionalHttpsUrl,
       })
       .strict(),
+    detailVideo: z.preprocess(
+      (value) =>
+        value && typeof value === 'object' && !Array.isArray(value)
+          ? {
+              enabled: false,
+              sourceMode: 'upload',
+              autoplay: false,
+              muted: true,
+              loop: false,
+              controls: true,
+              ...value,
+              scrub: 'scrub' in value ? (value.scrub ?? true) : true,
+            }
+          : value,
+      videoSchema.nullish()
+    ),
     detailScene: z.preprocess(
       (value) => (value == null || value === '' ? 'gallery' : value),
       z.enum(APP_DETAIL_SCENES)

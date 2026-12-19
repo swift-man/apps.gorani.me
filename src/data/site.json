@@ -8,6 +8,8 @@
   },
   "homeVideo": {
     "enabled": false,
+    "scrub": false,
+    "hold": "medium",
     "sourceMode": "upload",
     "uploadedFile": "/videos/home-hero.mp4",
     "externalUrl": "",

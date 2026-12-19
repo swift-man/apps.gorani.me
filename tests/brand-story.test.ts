@@ -12,7 +12,7 @@ test('static mode supports video, upload and image with localized links', async 
   try {
     Object.assign(siteConfig, {
       scrollMotion: false,
-      homeVideo: { ...original.homeVideo, enabled: true, src: '/videos/test.mp4' },
+      homeVideo: { ...original.homeVideo, scrub: false, enabled: true, src: '/videos/test.mp4' },
     });
     apps.forEach((app, i) => {
       app.showcase = {

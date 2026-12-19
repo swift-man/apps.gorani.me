@@ -1,29 +1,82 @@
 ---
 import type { HomeVideo as HomeVideoSettings } from '~/data/site-schema';
 
+import { siteConfig } from '~/config/site';
 interface Props {
+  detail?: boolean;
   video: HomeVideoSettings & { src: string };
   label: string;
   fallbackText: string;
 }
 
-const { video, label, fallbackText } = Astro.props;
+const { video, label, fallbackText, detail } = Astro.props;
+const scrub = video.scrub && siteConfig.scrollMotion;
 ---
 
-<div class="home-video-shell">
-  <video
-    data-home-video
-    data-autoplay={video.autoplay ? 'true' : 'false'}
-    data-controls={video.controls ? 'true' : 'false'}
-    controls={video.controls || video.autoplay}
-    muted={video.muted}
-    loop={video.loop}
-    playsinline
-    preload="metadata"
-    poster={video.poster || undefined}
-    aria-label={label}
-  >
-    <source src={video.src} type="video/mp4" />
-    {fallbackText}
-  </video>
+<div class:list={['film-strip', { detail, cinematic: video.scrub }]} data-scrub={scrub ? video.hold : undefined}>
+  <div class="home-video-shell">
+    <video
+      src={video.scrub ? video.src : undefined}
+      data-home-video={video.scrub ? undefined : true}
+      data-autoplay={video.autoplay ? 'true' : 'false'}
+      data-controls={video.controls ? 'true' : 'false'}
+      controls={video.scrub || video.controls || video.autoplay}
+      muted={video.scrub || video.muted}
+      loop={!video.scrub && video.loop}
+      playsinline
+      preload="metadata"
+      poster={video.poster || undefined}
+      aria-label={label}
+    >
+      {!video.scrub && <source src={video.src} type="video/mp4" />}
+      {fallbackText}
+    </video>
+  </div>
 </div>
+<script>
+  import { setupHomeVideos } from '~/scripts/home-video';
+  import { setupScrollVideos } from '~/scripts/scroll-video';
+  setupHomeVideos();
+  setupScrollVideos();
+</script>
+<style>
+  .film-strip {
+    overflow: clip;
+  }
+  .cinematic,
+  .detail {
+    background: #101218;
+  }
+  .cinematic .home-video-shell,
+  .detail .home-video-shell {
+    width: 100%;
+    height: min(72svh, max(52vw, 52svh));
+    aspect-ratio: auto;
+    box-shadow: none;
+  }
+  .cinematic video,
+  .detail video {
+    object-fit: contain;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-active][data-scrub]:not([data-scrub='off']) .home-video-shell {
+      position: sticky;
+      top: var(--header-height);
+      height: calc(100svh - var(--header-height));
+    }
+    [data-active][data-scrub='short'] {
+      --distance: 100svh;
+    }
+    [data-active][data-scrub='medium'] {
+      --distance: 200svh;
+    }
+    [data-active][data-scrub='long'] {
+      --distance: 300svh;
+    }
+    [data-active]::after {
+      display: block;
+      content: '';
+      height: var(--distance, 0px);
+    }
+  }
+</style>
