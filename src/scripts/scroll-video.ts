@@ -5,6 +5,13 @@ export function filmProgress(top: number, height: number, screenHeight: number, 
   return Math.max(0, Math.min(1, (start - top) / Math.max(1, distance)));
 }
 
+export function canSeek(ranges: TimeRanges, time: number) {
+  for (let i = 0; i < ranges.length; i++) {
+    if (ranges.start(i) <= time && time <= ranges.end(i)) return true;
+  }
+  return false;
+}
+
 export function setupScrollVideos() {
   const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
   for (const scene of document.querySelectorAll<HTMLElement>('[data-scrub]')) {
@@ -14,6 +21,7 @@ export function setupScrollVideos() {
     const shell = video.parentElement;
     let frame = 0;
     let target = -1;
+    let manual = false;
 
     function paint() {
       frame = 0;
@@ -26,15 +34,30 @@ export function setupScrollVideos() {
       const fraction = filmProgress(top, height, viewport, header, pinned);
       const time = fraction * Math.max(0, player.duration - 0.001);
       // Finish the current decode before seeking to the newest scroll position.
-      if (player.seeking || time === target) return;
+      if (player.seeking || time === target || !canSeek(player.seekable, time)) return;
       target = time;
       if (Math.abs(player.currentTime - time) > 0.001) player.currentTime = time;
     }
     function queue() {
       if (!frame) frame = requestAnimationFrame(paint);
     }
-    function sync() {
-      const active = motion.matches && !player.error;
+    function sync(event?: Event) {
+      // Keep native controls until the browser can actually seek. Never interrupt manual playback.
+      const active =
+        motion.matches &&
+        !manual &&
+        !player.error &&
+        Number.isFinite(player.duration) &&
+        player.duration > 0 &&
+        player.seekable.length > 0;
+      if (scene.hasAttribute('data-active') === active) {
+        if (active) {
+          // A previously clamped seek may now be reachable without another scroll.
+          if (event?.type === 'progress' && Math.abs(player.currentTime - target) > 0.01) target = -1;
+          queue();
+        }
+        return;
+      }
       scene.toggleAttribute('data-active', active);
       player.pause();
       player.controls = !active;
@@ -49,8 +72,12 @@ export function setupScrollVideos() {
         window.removeEventListener('resize', queue);
       }
     }
-    player.addEventListener('loadedmetadata', queue);
-    player.addEventListener('durationchange', queue);
+    player.addEventListener('play', () => {
+      if (scene.hasAttribute('data-active')) player.pause();
+      else manual = true;
+    });
+    for (const event of ['loadedmetadata', 'durationchange', 'progress', 'canplay', 'loadeddata', 'emptied'])
+      player.addEventListener(event, sync);
     player.addEventListener('seeked', queue);
     player.addEventListener('error', sync);
     motion.addEventListener('change', sync);

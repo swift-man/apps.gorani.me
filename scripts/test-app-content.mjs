@@ -29,7 +29,7 @@ async function validateAppAssets(app, readMetadata = (src) => sharp(publicFile(s
   if (app.detailVideo?.poster) {
     const poster = publicFile(app.detailVideo.poster);
     assert.ok(existsSync(poster), `Missing detail poster: ${app.slug} ${poster}`);
-    assert.ok((await sharp(poster).metadata()).format, `Unreadable detail poster: ${app.slug} ${poster}`);
+    assert.ok((await readMetadata(app.detailVideo.poster)).format, `Unreadable detail poster: ${app.slug} ${poster}`);
   }
   const referencedImages = [app.icon, app.heroImage, app.ogImage, ...app.screenshots.map(({ src }) => src)];
   for (const imagePath of referencedImages) {
@@ -180,7 +180,9 @@ try {
   await assert.rejects(
     () =>
       validateAppAssets(incorrectOgImageApp, (src) =>
-        src === incorrectOgImageApp.ogImage ? { ...ogImageSize, width: 1199 } : sharp(publicFile(src)).metadata()
+        src === incorrectOgImageApp.ogImage
+          ? { ...ogImageSize, width: 1199, format: 'webp' }
+          : sharp(publicFile(src)).metadata()
       ),
     /width must match its JSON value/
   );

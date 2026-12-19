@@ -1,6 +1,6 @@
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
-import { filmProgress } from '../src/scripts/scroll-video';
+import { filmProgress, setupScrollVideos } from '../src/scripts/scroll-video';
 import { videoSchema } from '../src/data/site-schema';
 import { appSchema } from '../src/data/app-schema';
 import HomeVideo from '../src/components/site/HomeVideo.astro';
@@ -45,4 +45,65 @@ test('scrubbing avoids autoplay and loop and renders fallback controls', async (
   expect(tag).toMatch(/\scontrols(?:[=\s>]|$)/);
   expect(tag).toContain('src="/videos/a.mp4"');
   expect(tag).not.toMatch(/\s(?:data-home-video|autoplay|loop)\b/);
+});
+
+test('progress retries a pending scroll position without scrolling and waits for seekable media', () => {
+  const media = new EventTarget();
+  const motion = Object.assign(new EventTarget(), { matches: true });
+  let end = 0;
+  const video = Object.assign(media, {
+    parentElement: {},
+    controls: true,
+    pause: vi.fn(),
+    duration: NaN,
+    currentTime: 0,
+    seekable: {
+      get length() {
+        return end > 0 ? 1 : 0;
+      },
+      start: () => 0,
+      end: () => end,
+    },
+  });
+  let active = false;
+  const scene = {
+    querySelector: () => video,
+    hasAttribute: () => active,
+    toggleAttribute: (_: string, value: boolean) => (active = value),
+    getBoundingClientRect: () => ({ top: 300, height: 200 }),
+  };
+  vi.stubGlobal('document', { querySelectorAll: () => [scene] });
+  vi.stubGlobal('window', Object.assign(new EventTarget(), { matchMedia: () => motion, innerHeight: 800 }));
+  vi.stubGlobal('getComputedStyle', () => ({ getPropertyValue: () => '0px', position: 'relative' }));
+  const frames: FrameRequestCallback[] = [];
+  vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => frames.push(cb));
+  function notify(name: string) {
+    media.dispatchEvent(new Event(name));
+    frames.shift()?.(0);
+  }
+  try {
+    setupScrollVideos();
+    expect(active).toBe(false);
+    expect(video.controls).toBe(true);
+    video.duration = 10;
+    end = 2;
+    notify('loadedmetadata');
+    expect(active).toBe(true);
+    expect(video.currentTime).toBe(0);
+    end = 7;
+    notify('progress');
+    expect(video.currentTime).toBeCloseTo(5, 2);
+    video.currentTime = 2;
+    notify('seeked');
+    expect(video.currentTime).toBe(2);
+    end = 10;
+    notify('progress');
+    expect(video.currentTime).toBeCloseTo(5, 2);
+    motion.matches = false;
+    motion.dispatchEvent(new Event('change'));
+    expect(active).toBe(false);
+    expect(video.controls).toBe(true);
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });
