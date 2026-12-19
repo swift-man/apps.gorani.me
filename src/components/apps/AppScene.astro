@@ -14,109 +14,134 @@ const answers = { ko: '천천히 가도 괜찮아.', en: 'Take your time.', ja: 
   string
 >;
 const letters = Array.from(words[locale]);
+const controls = {
+  scale: { ko: '배율별 내보내기', en: 'Export scales', ja: '倍率別の書き出し' },
+  cosmos: { ko: '은하에서 시계로', en: 'Galaxy to clock', ja: '銀河から時計へ' },
+  typing: { ko: '단어 입력', en: 'Type the word', ja: '単語入力' },
+  book: { ko: '책장 넘기기', en: 'Turn the page', ja: 'ページをめくる' },
+  gallery: { ko: '화면 전환', en: 'Browse previews', ja: '画面切り替え' },
+};
 ---
 
-<div class="sequence" data-scene={motion ? 'product' : undefined} aria-hidden="true">
+<div class="sequence" data-scene={motion ? 'product' : undefined}>
   <div class="stage" data-product={app.detailScene}>
-    <div class="direction"><span>{app.name}</span><span class="beat">{app.content[locale].features[0]}</span></div>
-    <div class="edit-line"></div>
-    {
-      app.detailScene === 'gallery' && (
-        <div class="montage">
-          <div class="halo" />
-          <img class="mark" src={app.icon} width="180" height="180" alt="" loading="lazy" />
-          {app.screenshots.map((shot, i) => (
-            <img
-              class="still"
-              style={`--index:${i};--last:${app.screenshots.length - 1}`}
-              width={shot.width}
-              height={shot.height}
-              src={shot.src}
-              loading="lazy"
-              alt=""
-            />
-          ))}
-        </div>
-      )
-    }
-    {
-      app.detailScene === 'scale' && (
-        <div class="exports">
-          <span class="target" />
-          <svg class="cursor" viewBox="0 0 40 46">
-            <path d="M3 3L35 28L20 29L13 42Z" fill="#162249" stroke="white" stroke-width="3" />
-          </svg>
-          {[1, 2, 3].map((scale) => (
-            <div style={`--scale:${scale}`}>
-              <img src={app.icon} loading="lazy" alt="" width="260" height="260" />
-              <b>@{scale}x</b>
-              <span class="tick">✓</span>
-            </div>
-          ))}
-        </div>
-      )
-    }
-    {
-      app.detailScene === 'cosmos' && (
-        <div class="sky">
-          <img src={app.heroImage} width={app.heroSize.width} height={app.heroSize.height} alt="" loading="lazy" />
-          <svg class="stars" viewBox="0 0 1100 650" preserveAspectRatio="xMidYMid slice">
-            {Array.from({ length: 120 }, (_, i) => (
-              <circle cx={(i * 319.67) % 1100} cy={(i * i * 11.38) % 650} r={i % 7 === 0 ? 1.8 : 0.8} fill="white" />
-            ))}
-          </svg>
-          <div class="orbit" />
-          <span>21:17</span>
-          <div class="wave">
-            {Array.from({ length: 28 }, (_, i) => (
-              <i style={`--index:${i}`} />
+    <div class="artwork" aria-hidden="true">
+      <div class="direction"><span>{app.name}</span><span class="beat">{app.content[locale].features[0]}</span></div>
+      {
+        app.detailScene === 'gallery' && (
+          <div class="montage">
+            <div class="halo" />
+            <img class="mark" src={app.icon} width="180" height="180" alt="" loading="lazy" />
+            {app.screenshots.map((shot, i) => (
+              <img
+                class="still"
+                style={`--index:${i};--last:${app.screenshots.length - 1}`}
+                width={shot.width}
+                height={shot.height}
+                src={shot.src}
+                loading="lazy"
+                alt=""
+              />
             ))}
           </div>
-        </div>
-      )
-    }
-    {
-      app.detailScene === 'typing' && (
-        <div class="rush">
-          <div class="speed-lines" />
-          <div class="combo">×{letters.length}</div>
-          <div class="score">
-            {letters.map((_, i) => (
-              <span style={`--step:${(i + 1) / letters.length}`}>+100 </span>
-            ))}
-          </div>
-          <div class="keys">
-            {letters.map((letter, i) => (
-              <kbd style={`--step:${(i + 1) / letters.length}`}>{letter}</kbd>
-            ))}
-          </div>
-          <div class="track" />
-        </div>
-      )
-    }
-    {
-      app.detailScene === 'book' && (
-        <div class="book">
-          <>
-            <div class="page left">?</div>
-            <div class="page right">{answers[locale]}</div>
-            {[2, 1, 0].map((i) => (
-              <div class="leaf" style={`--index:${i}`}>
-                <span>✧</span>
+        )
+      }
+      {
+        app.detailScene === 'scale' && (
+          <div class="exports">
+            <span class="target" />
+            <svg class="cursor" viewBox="0 0 40 46">
+              <path d="M3 3L35 28L20 29L13 42Z" fill="#162249" stroke="white" stroke-width="3" />
+            </svg>
+            {[1, 2, 3].map((scale) => (
+              <div style={`--scale:${scale}`}>
+                <img src={app.icon} loading="lazy" alt="" width="260" height="260" />
+                <b>@{scale}x</b>
+                <span class="tick">✓</span>
               </div>
             ))}
-            <div class="bookmark" />
-          </>
-        </div>
-      )
-    }
+          </div>
+        )
+      }
+      {
+        app.detailScene === 'cosmos' && (
+          <div class="sky">
+            <img src={app.heroImage} width={app.heroSize.width} height={app.heroSize.height} alt="" loading="lazy" />
+            <svg class="stars" viewBox="0 0 1100 650" preserveAspectRatio="xMidYMid slice">
+              {Array.from({ length: 120 }, (_, i) => (
+                <circle cx={(i * 319.67) % 1100} cy={(i * i * 11.38) % 650} r={i % 7 === 0 ? 1.8 : 0.8} fill="white" />
+              ))}
+            </svg>
+            <div class="orbit" />
+            <span>21:17</span>
+            <div class="wave">
+              {Array.from({ length: 28 }, (_, i) => (
+                <i style={`--index:${i}`} />
+              ))}
+            </div>
+          </div>
+        )
+      }
+      {
+        app.detailScene === 'typing' && (
+          <div class="rush">
+            <div class="speed-lines" />
+            <div class="combo">×{letters.length}</div>
+            <div class="score">
+              {letters.map((_, i) => (
+                <span style={`--step:${(i + 1) / letters.length}`}>+100 </span>
+              ))}
+            </div>
+            <div class="keys">
+              {letters.map((letter, i) => (
+                <kbd style={`--step:${(i + 1) / letters.length}`}>{letter}</kbd>
+              ))}
+            </div>
+            <div class="track" />
+          </div>
+        )
+      }
+      {
+        app.detailScene === 'book' && (
+          <div class="book">
+            <>
+              <div class="page left">?</div>
+              <div class="page right">{answers[locale]}</div>
+              {[2, 1, 0].map((i) => (
+                <div class="leaf" style={`--index:${i}`}>
+                  <span>✧</span>
+                </div>
+              ))}
+              <div class="bookmark" />
+            </>
+          </div>
+        )
+      }
+    </div>
+    <label class="scrubber" hidden>
+      {controls[app.detailScene][locale]}
+      <input type="range" min="0" max="100" value="100" autocomplete="off" data-scene-range />
+    </label>
   </div>
 </div>
+
+<script>
+  for (const input of document.querySelectorAll<HTMLInputElement>('[data-scene-range]')) {
+    const stage = input.closest<HTMLElement>('[data-product]');
+    const label = input.closest('label');
+    if (!stage || !label) continue;
+    input.addEventListener('input', () => stage.style.setProperty('--preview', String(input.valueAsNumber / 100)));
+    label.hidden = false;
+  }
+</script>
 
 <style>
   .sequence {
     overflow: clip;
-    --time: var(--progress, 1);
+  }
+  .artwork {
+    display: contents;
+    --time: var(--preview, var(--progress, 1));
     --start: clamp(0, var(--time) * 4, 1);
     --p: clamp(0, (var(--time) - 0.19) * 1.88, 1);
     --end: clamp(0, (var(--time) - 0.73) * 4, 1);
@@ -130,9 +155,6 @@ const letters = Array.from(words[locale]);
     overflow: hidden;
   }
   @media (min-width: 901px) and (min-height: 650px) and (prefers-reduced-motion: no-preference) {
-    :global(html[data-scripting]) .sequence[data-scene] {
-      --time: clamp(0, (var(--progress, 1) - 0.2) * 1.27, 1);
-    }
     :global(html[data-scripting]) .sequence[data-scene]::after {
       content: '';
       display: block;
@@ -296,16 +318,28 @@ const letters = Array.from(words[locale]);
     text-align: right;
     transform: translateY(calc((1 - var(--start)) * 120%));
   }
-  .edit-line {
+  .scrubber:not([hidden]) {
     position: absolute;
-    bottom: 8%;
-    width: 86%;
-    height: 2px;
-    background: currentColor;
-    opacity: 0.5;
+    bottom: 2%;
+    width: min(86%, 680px);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 0.88rem;
+    font-weight: 650;
     z-index: 4;
-    transform-origin: left;
-    transform: scaleX(var(--time));
+  }
+  .scrubber input {
+    min-width: 0;
+    flex: 1;
+    height: 44px;
+    cursor: ew-resize;
+    accent-color: currentColor;
+    color: inherit;
+  }
+  .scrubber input:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
   }
   .stage[data-product='scale'] {
     background: radial-gradient(ellipse, #fff 10%, #d6e9ff);
@@ -431,7 +465,8 @@ const letters = Array.from(words[locale]);
   .right {
     color: rgb(66 42 21 / var(--end));
   }
-  .stage[data-product='book']::before {
+  .stage[data-product='book'] .artwork::before {
+    pointer-events: none;
     content: '';
     position: absolute;
     inset: -50%;

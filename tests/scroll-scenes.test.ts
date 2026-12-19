@@ -1,5 +1,11 @@
 import { expect, test } from 'vitest';
-import { progress, journeyProgress } from '../src/scripts/scroll-scenes';
+import { progress, journeyProgress, productProgress } from '../src/scripts/scroll-scenes';
+
+test('product preview spans the actual sticky distance in either direction', () => {
+  expect([100, 71, -729, -1529, -1729, -729].map((top) => productProgress(top, 2329, 729, 71))).toEqual([
+    0, 0, 0.5, 1, 1, 0.5,
+  ]);
+});
 
 test('hero zoom starts below the header and stops at full size', () => {
   expect(progress(71, 1200, 800, true)).toBe(0);
