@@ -91,30 +91,31 @@ const jsonLd = [
       <AppScene app={app} locale={locale} motion={siteConfig.scrollMotion} />
     )
   }
+  <nav class="product-nav" aria-label={app.name}>
+    <div class="shell">
+      <a class="product-name" href="#main-content">{app.name}</a>
+      <a class="jump" href="#features">{t.features}</a>
+      <a class="jump" href="#screenshots">{t.screenshots}</a>
+      <a class="jump" href="#faq">{t.faq}</a>
+      <AppStoreButton url={app.appStoreUrl} platform={app.platform} locale={locale} compact short />
+    </div>
+  </nav>
   <section class="section app-intro" data-scene={scene}>
     <div class="shell narrow"><p>{content.longDescription}</p></div>
   </section>
-  <section class="section app-section highlights" data-scene={scene}>
+  <section id="features" class="section app-section highlights" data-scene={scene}>
     <div class="shell">
-      <div class="section-heading"><p class="eyebrow">01</p><h2>{t.features}</h2></div><AppFeatureGrid
-        features={content.features}
-      />
+      <div class="section-heading"><h2>{t.features}</h2></div><AppFeatureGrid features={content.features} />
     </div>
   </section>
-  <section class="section app-section screenshots-section" data-scene={scene}>
+  <section id="screenshots" class="section app-section screenshots-section" data-scene={scene}>
     <div class="shell">
-      <div class="section-heading"><p class="eyebrow">02</p><h2>{t.screenshots}</h2></div><AppScreenshotGallery
-        app={app}
-        locale={locale}
-      />
+      <div class="section-heading"><h2>{t.screenshots}</h2></div><AppScreenshotGallery app={app} locale={locale} />
     </div>
   </section>
   <section class="section app-section">
     <div class="shell">
-      <div class="section-heading"><p class="eyebrow">03</p><h2>{t.howItWorks}</h2></div><ol
-        class="steps-grid"
-        data-scene={scene}
-      >
+      <div class="section-heading"><h2>{t.howItWorks}</h2></div><ol class="steps-grid" data-scene={scene}>
         {
           content.steps.map((step, index) => (
             <li style={`--position:${index / content.steps.length}`}>
@@ -147,9 +148,9 @@ const jsonLd = [
       </section>
     )
   }
-  <section class="section app-section">
+  <section id="faq" class="section app-section">
     <div class="shell">
-      <div class="section-heading"><p class="eyebrow">04</p><h2>{t.faq}</h2></div><AppFAQ items={content.faq} />
+      <div class="section-heading"><h2>{t.faq}</h2></div><AppFAQ items={content.faq} />
     </div>
   </section>
   {
@@ -200,9 +201,56 @@ const jsonLd = [
   .screenshots-section {
     overflow: clip;
   }
-  .highlights .section-heading,
-  .screenshots-section .section-heading {
-    transform: translateX(calc(-8% * (1 - var(--progress, 1))));
+  .product-nav {
+    position: sticky;
+    top: var(--header-height);
+    z-index: 12;
+    background: var(--app-bg);
+    border-bottom: 1px solid color-mix(in srgb, var(--app-ink) 16%, transparent);
+  }
+  .product-nav .shell {
+    display: flex;
+    align-items: center;
+    gap: clamp(12px, 2vw, 28px);
+    padding-block: 8px;
+  }
+  .product-name {
+    margin-right: auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 750;
+  }
+  .jump {
+    font-size: 0.9rem;
+    padding-block: 12px;
+  }
+  .product-nav a:hover {
+    text-decoration: underline;
+  }
+  .product-nav :global(.store-button),
+  .product-nav :global(.coming-soon-badge) {
+    flex-shrink: 0;
+    max-width: 64%;
+    font-size: 0.82rem;
+    min-height: 44px;
+    padding: 8px 12px;
+  }
+  @media (max-width: 960px) {
+    .jump {
+      display: none;
+    }
+  }
+  @media (max-height: 480px) {
+    .product-nav {
+      position: static;
+    }
+  }
+  .section {
+    padding-block: clamp(44px, 5vw, 80px);
+  }
+  .section-heading {
+    margin-bottom: 28px;
   }
   .steps-grid li,
   .highlights :global(.feature-grid article) {
