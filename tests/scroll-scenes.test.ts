@@ -8,6 +8,8 @@ test('hero zoom starts below the header and stops at full size', () => {
 });
 test('chapter progress is reversible and clamps outside the viewport', () => {
   expect([900, 420, 160, -300, 420].map((top) => progress(top, 800, 800, false))).toEqual([0, 0.5, 1, 1, 0.5]);
+  expect(progress(460, 300, 800, false)).toBeCloseTo(0.5);
+  expect(progress(460, 56, 800, false)).toBeCloseTo(0.5);
   expect(progress(0, 50, 800, false)).toBe(1);
 });
 

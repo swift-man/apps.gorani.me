@@ -57,7 +57,7 @@ const { scrollMotion, videoZoom, homeVideo, slogan } = siteConfig;
         const content = app.content[locale];
         return (
           <article
-            class={`chapter app-card--${app.theme}`}
+            class:list={['chapter', backdrop === 'theme' && `app-card--${app.theme}`]}
             data-backdrop={backdrop}
             data-scene={scrollMotion && effect !== 'still' ? effect : undefined}
           >
@@ -139,7 +139,7 @@ const { scrollMotion, videoZoom, homeVideo, slogan } = siteConfig;
     word-break: keep-all;
   }
   .frame {
-    min-height: calc(100svh - 71px);
+    min-height: calc(100svh - var(--header-height));
     display: grid;
     align-content: center;
     padding: clamp(48px, 9svh, 120px) 0;
@@ -176,8 +176,7 @@ const { scrollMotion, videoZoom, homeVideo, slogan } = siteConfig;
   }
   .ribbon a {
     width: min(19vw, 16svh, 160px);
-    transform: translateX(calc(var(--offset) * -28% * (1 - var(--progress, 0))))
-      rotate(calc(var(--offset) * 8deg * (1 - var(--progress, 0))));
+
     filter: drop-shadow(0 20px 20px #08142a20);
   }
   .ribbon img {
@@ -195,7 +194,7 @@ const { scrollMotion, videoZoom, homeVideo, slogan } = siteConfig;
     transform-origin: center top;
   }
   #collection {
-    scroll-margin-top: 70px;
+    scroll-margin-top: var(--header-height);
   }
   .chapter {
     --cut: clamp(0, (var(--progress, 1) - 0.28) * 1.5, 1);
@@ -236,7 +235,7 @@ const { scrollMotion, videoZoom, homeVideo, slogan } = siteConfig;
     align-items: center;
     gap: 6vw;
     padding: 96px 0;
-    min-height: calc(100svh - 71px);
+    min-height: calc(100svh - var(--header-height));
   }
   .byline {
     display: flex;
@@ -311,14 +310,14 @@ const { scrollMotion, videoZoom, homeVideo, slogan } = siteConfig;
     }
   }
   @media (min-width: 901px) and (min-height: 650px) and (prefers-reduced-motion: no-preference) {
-    .chapter[data-scene][style]::after {
+    :global(html[data-scripting]) .chapter[data-scene]::after {
       display: block;
       content: '';
       height: 100svh;
     }
-    .chapter[data-scene][style] .spread {
+    :global(html[data-scripting]) .chapter[data-scene] .spread {
       position: sticky;
-      top: 71px;
+      top: var(--header-height);
     }
   }
   @media (max-width: 900px) {
@@ -408,15 +407,15 @@ const { scrollMotion, videoZoom, homeVideo, slogan } = siteConfig;
       }
     }
   }
-  @media (min-height: 650px) and (prefers-reduced-motion: no-preference) {
-    [data-scene='journey'][style]::after {
+  @media (min-width: 901px) and (min-height: 650px) and (prefers-reduced-motion: no-preference) {
+    :global(html[data-scripting]) [data-scene='journey']::after {
       content: '';
       display: block;
       height: 85svh;
     }
-    [data-scene='journey'][style] .frame {
+    :global(html[data-scripting]) [data-scene='journey'] .frame {
       position: sticky;
-      top: 71px;
+      top: var(--header-height);
     }
   }
   @media (max-width: 700px) {
@@ -523,5 +522,14 @@ const { scrollMotion, videoZoom, homeVideo, slogan } = siteConfig;
   }
   [data-scene='journey'] .catalog img {
     animation-delay: 0.4s;
+  }
+  .panorama:not([data-scene]) .ribbon a,
+  :global(html:not([data-scripting])) .panorama .ribbon a {
+    transform: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .panorama .ribbon a {
+      transform: none !important;
+    }
   }
 </style>
