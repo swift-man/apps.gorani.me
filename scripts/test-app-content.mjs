@@ -46,7 +46,7 @@ const server = await createServer({
 });
 
 try {
-  const { parseApp, APP_DETAIL_SCENES } = await server.ssrLoadModule('/src/data/app-schema.ts');
+  const { parseApp, APP_DETAIL_SCENES, APP_THEMES } = await server.ssrLoadModule('/src/data/app-schema.ts');
 
   const collection = yaml.load(readFileSync('.pages.yml', 'utf8')).content.find((entry) => entry.name === 'apps');
   const detailScene = collection.fields.find((field) => field.name === 'detailScene');
@@ -55,6 +55,12 @@ try {
     APP_DETAIL_SCENES
   );
   assert.equal(detailScene.default, 'gallery');
+  const theme = collection.fields.find((field) => field.name === 'theme');
+  assert.deepEqual(
+    theme.options.values.map((option) => option.name),
+    APP_THEMES
+  );
+  assert.equal(theme.default, 'neutral');
   const { apps, parseAppFile } = await server.ssrLoadModule('/src/data/apps.ts');
   for (const fixture of appFixtures) {
     const app = parseAppFile(fixture.value, fixture.filename);

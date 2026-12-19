@@ -227,7 +227,7 @@ const letters = Array.from(words[locale]);
     opacity: calc(0.22 + var(--hit) * 0.78);
     --punch: min(var(--hit), 1 - var(--hit));
     transform: translateY(calc(32% * (1 - var(--hit)))) scale(calc(1 + var(--punch) * 0.46));
-    background: rgb(183 243 74 / calc(var(--punch) * 0.68));
+    background: color-mix(in srgb, currentColor calc(var(--punch) * 68%), transparent);
   }
   .track {
     height: 4px;
@@ -406,7 +406,7 @@ const letters = Array.from(words[locale]);
   .speed-lines {
     position: absolute;
     inset: -40% -120%;
-    background: repeating-linear-gradient(0deg, transparent 0 11%, #b7f34a 11% 11.3%, transparent 11.3% 14%);
+    background: repeating-linear-gradient(0deg, transparent 0 11%, currentColor 11% 11.3%, transparent 11.3% 14%);
     mask-image: linear-gradient(90deg, black, transparent 43% 55%, black);
     transform: skewY(-13deg) translateX(calc(-10% + var(--time) * 20%));
     opacity: calc(0.18 + 0.55 * var(--p));

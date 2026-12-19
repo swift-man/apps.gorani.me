@@ -94,7 +94,6 @@ const t = getUI(locale);
     z-index: -1;
     background: radial-gradient(ellipse at 70% 40%, var(--app-accent), transparent 58%);
     opacity: calc(0.08 + 0.27 * var(--camera));
-    transform: translateX(calc(32% - 44% * var(--camera))) scale(calc(1 + var(--camera) * 0.55));
   }
   .app-hero-grid {
     grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
@@ -112,8 +111,7 @@ const t = getUI(locale);
   }
   .app-hero-visual > img {
     border-radius: 16px;
-    transform: rotateY(calc(-16deg + var(--camera) * 20deg)) translateY(calc((1 - var(--camera)) * 6%))
-      scale(calc(0.88 + var(--camera) * 0.08));
+
     max-height: 58svh;
     object-fit: contain;
   }
@@ -130,11 +128,21 @@ const t = getUI(locale);
     width: 85%;
     object-fit: contain;
     border-radius: 12px;
-    opacity: var(--split);
-    transform: translate(calc(var(--side) * 14% * var(--split)), calc(var(--side) * 27% * var(--split)))
-      rotate(calc(var(--side) * 12deg * var(--split))) scale(0.83);
+    opacity: 0;
   }
   @media (prefers-reduced-motion: no-preference) {
+    :global(html[data-scripting]) .launch[data-scene] .light {
+      transform: translateX(calc(32% - 44% * var(--camera))) scale(calc(1 + var(--camera) * 0.55));
+    }
+    :global(html[data-scripting]) .launch[data-scene] .app-hero-visual > img {
+      transform: rotateY(calc(-16deg + var(--camera) * 20deg)) translateY(calc((1 - var(--camera)) * 6%))
+        scale(calc(0.88 + var(--camera) * 0.08));
+    }
+    :global(html[data-scripting]) .launch[data-scene] .trail img {
+      opacity: var(--split);
+      transform: translate(calc(var(--side) * 14% * var(--split)), calc(var(--side) * 27% * var(--split)))
+        rotate(calc(var(--side) * 12deg * var(--split))) scale(0.83);
+    }
     [data-scene] .app-hero-copy > * {
       animation: arrive 0.72s backwards;
     }
