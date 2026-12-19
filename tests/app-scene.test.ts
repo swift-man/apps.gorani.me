@@ -9,6 +9,9 @@ test.each(apps)('renders one decorative product scene for $slug', async (app) =>
   expect(html).toContain('data-scene="product"');
   expect(html).toContain('aria-hidden="true"');
   expect(html.match(/class="(exports|sky|rush|book)"/g)).toHaveLength(1);
+  const layers = { assetscaler: 'tick', 'andromeda-17k': 'wave', 'word-rush': 'combo', 'answer-by-chance': 'bookmark' };
+  expect(html).toContain(`class="${layers[app.slug]}"`);
+  if (app.slug === 'answer-by-chance') expect(html.match(/class="leaf"/g)).toHaveLength(3);
   const content = {
     assetscaler: '@3x',
     'andromeda-17k': '21:17',
