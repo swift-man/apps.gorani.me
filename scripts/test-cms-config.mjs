@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 
+import { createServer } from 'vite';
 import yaml from 'js-yaml';
 
 import { LOCALE_METADATA } from '../src/config/locales.mjs';
@@ -94,23 +95,37 @@ assert.deepEqual(uploadedFileField?.options?.categories, ['video']);
 assert.deepEqual(uploadedFileField?.options?.extensions, ['mp4']);
 assert.equal(uploadedFileField?.options?.rename, 'safe');
 assert.equal(externalUrlField?.type, 'string');
-const videoPattern = new RegExp(externalUrlField.pattern.regex);
-for (const url of [
-  '',
-  'https://cdn.example.org/video.mp4',
-  'https://player.vimeo.com/progressive_redirect/playback/123',
-])
-  assert.ok(videoPattern.test(url), url);
-for (const url of [
-  'https://youtu.be/abc',
-  'https://www.youtube.com/watch?v=abc',
-  'https://vimeo.com/123',
-  'https://player.vimeo.com/video/123',
-  'https://cdn.example.org/my video.mp4',
-  'https://cdn.example.org/a\\b.mp4',
-  'https:foo',
-])
-  assert.ok(!videoPattern.test(url), url);
+const server = await createServer({
+  appType: 'custom',
+  logLevel: 'silent',
+  server: { middlewareMode: true, watch: null },
+});
+try {
+  const { optionalHttpsUrl } = await server.ssrLoadModule('/src/data/site-schema.ts');
+  const videoPattern = new RegExp(externalUrlField.pattern.regex);
+  for (const url of [
+    '',
+    'https://cdn.example.org/video.mp4',
+    'https://player.vimeo.com/progressive_redirect/playback/123',
+  ]) {
+    assert.ok(videoPattern.test(url), url);
+    assert.ok(optionalHttpsUrl.safeParse(url).success, url);
+  }
+  for (const url of [
+    'https://youtu.be/abc',
+    'https://www.youtube.com/watch?v=abc',
+    'https://vimeo.com/123',
+    'https://player.vimeo.com/video/123',
+    'https://cdn.example.org/my video.mp4',
+    'https://cdn.example.org/a\\b.mp4',
+    'https:foo',
+  ]) {
+    assert.ok(!videoPattern.test(url), url);
+    assert.ok(!optionalHttpsUrl.safeParse(url).success, url);
+  }
+} finally {
+  await server.close();
+}
 assert.equal(posterField?.type, 'image');
 assert.equal(posterField?.options?.media, 'site_images');
 assert.deepEqual(posterField?.options?.extensions, ['avif', 'gif', 'jpeg', 'jpg', 'png', 'svg', 'webp']);
