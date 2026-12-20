@@ -7,9 +7,10 @@ interface Props {
   platform: string;
   locale: Locale;
   compact?: boolean;
+  short?: boolean;
   appName?: string;
 }
-const { url, platform, locale, compact = false } = Astro.props;
+const { url, platform, locale, compact = false, short = false, appName } = Astro.props;
 const t = getUI(locale);
 const label = platform === 'macOS' ? t.macAppStore : platform === 'Apple TV' ? t.tvAppStore : t.appStore;
 ---
@@ -17,8 +18,8 @@ const label = platform === 'macOS' ? t.macAppStore : platform === 'Apple TV' ? t
 {
   url ? (
     <a class:list={['store-button', { compact }]} href={url} target="_blank" rel="noopener noreferrer">
-      {Astro.props.appName && <span class="sr-only">{Astro.props.appName}: </span>}
-      <strong>{label}</strong>
+      {appName && <span class="sr-only">{appName}: </span>}
+      <strong>{short ? 'App Store' : label}</strong>
       <span aria-hidden="true">↗</span>
     </a>
   ) : (
