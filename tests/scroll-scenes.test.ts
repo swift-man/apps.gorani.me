@@ -20,7 +20,15 @@ test('typing follows the localized key count in both directions', () => {
 });
 
 test('book answer is announced at full opacity and hidden on rewind', () => {
-  expect([97, 98, 99, 100, 97].map(bookAnswerVisible)).toEqual([false, true, true, true, false]);
+  expect([0.97, 0.975, 0.9799, 0.98, 0.99, 1, 0.97].map(bookAnswerVisible)).toEqual([
+    false,
+    false,
+    false,
+    true,
+    true,
+    true,
+    false,
+  ]);
 });
 
 test('flowing previews clamp and reverse even in short windows', () => {

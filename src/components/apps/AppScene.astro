@@ -153,19 +153,25 @@ const controls = {
     if (!stage || !label) continue;
     const captions: string[] = JSON.parse(input.dataset.captions || '[]');
     const keys = Array.from(stage.querySelectorAll('kbd'), (key) => key.textContent);
-    const describe = () => {
-      const time = input.valueAsNumber / 100;
-      const index = galleryIndex(time, captions.length);
+    const describe = (time: number) => {
+      const index = captions.length ? galleryIndex(time, captions.length) : -1;
       const typed = typedWord(time, keys);
       const caption = index < 0 ? input.dataset.iconLabel : captions[index];
-      const answer = bookAnswerVisible(input.valueAsNumber) && stage.querySelector('.right')?.textContent;
+      const answer = bookAnswerVisible(time) && stage.querySelector('.right')?.textContent;
       const detail = caption || typed || answer;
-      input.setAttribute('aria-valuetext', [input.value + '%', detail].filter(Boolean).join(', '));
+      const percent = Math.round(time * 10000) / 100;
+      input.setAttribute('aria-valuetext', [percent + '%', detail].filter(Boolean).join(', '));
     };
-    input.addEventListener('scene-progress', describe);
-    input.addEventListener('input', describe);
-    describe();
-    input.addEventListener('input', () => stage.style.setProperty('--preview', String(input.valueAsNumber / 100)));
+    // Keep native keyboard steps at 1%, but describe the exact CSS frame during scroll.
+    const scene = stage.closest<HTMLElement>('.sequence');
+    const describeScroll = () => describe(Number(scene?.style.getPropertyValue('--progress') || 1));
+    input.addEventListener('scene-progress', describeScroll);
+    input.addEventListener('input', () => {
+      const time = input.valueAsNumber / 100;
+      stage.style.setProperty('--preview', String(time));
+      describe(time);
+    });
+    describeScroll();
     label.hidden = false;
   }
 </script>

@@ -31,8 +31,8 @@ export function typedWord(time: number, keys: string[]) {
   return keys.filter((_, i) => progress >= ((i + 1) / keys.length) * timing.keySpan).join('');
 }
 
-export function bookAnswerVisible(percent: number) {
-  return (percent / 100 - timing.endStart) * timing.endRate >= 1;
+export function bookAnswerVisible(time: number) {
+  return (time - timing.endStart) * timing.endRate >= 1;
 }
 
 export function productProgress(top: number, height: number, stageHeight: number, header: number) {

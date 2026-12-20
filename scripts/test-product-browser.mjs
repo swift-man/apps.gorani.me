@@ -29,14 +29,21 @@ try {
               );
               assert.ok(await nav.locator('.shell').evaluate((el) => el.scrollWidth <= el.clientWidth), context);
               if (width > 960) {
-                await nav.locator('[href="#features"]').click();
-                await page.waitForFunction(() => {
-                  const title = document.querySelector('#features h2').getBoundingClientRect();
-                  const bottom = document.querySelector('.product-nav').getBoundingClientRect().bottom;
-                  const root = getComputedStyle(document.documentElement);
-                  const header = parseFloat(root.getPropertyValue('--header-height'));
-                  return title.top >= Math.max(bottom, header) - 1 && title.bottom <= innerHeight;
-                });
+                for (const id of ['features', 'screenshots', 'faq']) {
+                  const heading = page.locator('#' + id + ' h2').first();
+                  await heading.waitFor();
+                  await nav.locator('[href="#' + id + '"]').click();
+                  await page.waitForFunction(
+                    (element) => {
+                      const title = element.getBoundingClientRect();
+                      const bottom = document.querySelector('.product-nav').getBoundingClientRect().bottom;
+                      const root = getComputedStyle(document.documentElement);
+                      const header = parseFloat(root.getPropertyValue('--header-height'));
+                      return title.top >= Math.max(bottom, header) - 1 && title.bottom <= innerHeight;
+                    },
+                    await heading.elementHandle()
+                  );
+                }
               }
             }
           }
@@ -44,10 +51,33 @@ try {
       }
 
       await page.emulateMedia({ reducedMotion: 'no-preference' });
+      await page.setViewportSize({ width: 961, height: 800 });
       await page.goto('/en/answer-by-chance/');
       const slider = page.getByRole('slider', { name: 'Turn the page' });
       await slider.waitFor();
-      await slider.scrollIntoViewIfNeeded();
+      await page.evaluate(() => document.fonts.ready.then(() => true));
+      for (const time of [0.975, 0.982, 0.975]) {
+        await page.locator('[data-scene="product"]').evaluate((scene, time) => {
+          const stage = scene.querySelector('[data-product]');
+          const header = parseFloat(getComputedStyle(stage).top);
+          const rect = scene.getBoundingClientRect();
+          window.scrollTo({
+            top: scrollY + rect.top - header + (rect.height - stage.getBoundingClientRect().height) * time,
+            behavior: 'instant',
+          });
+        }, time);
+        await page.waitForFunction((target) => {
+          const time = Number(document.querySelector('[data-scene="product"]').style.getPropertyValue('--progress'));
+          const label = document.querySelector('[data-scene-range]').getAttribute('aria-valuetext');
+          const color = getComputedStyle(document.querySelector('.book .right')).color;
+          const visible = target >= 0.98;
+          return (
+            Math.abs(time - target) < 0.001 &&
+            label === Math.round(time * 10000) / 100 + '%' + (visible ? ', Take your time.' : '') &&
+            (color === 'rgb(66, 42, 21)') === visible
+          );
+        }, time);
+      }
       await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       const check = async (value, description) => {
         await page.waitForFunction(
@@ -71,7 +101,7 @@ try {
       await check(98, '98%, Take your time.');
       await slider.press('ArrowLeft');
       await check(97, '97%');
-      await page.setViewportSize({ width: 961, height: 500 });
+      await page.setViewportSize({ width: 961, height: 780 });
       await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       await check(97, '97%');
       await page.emulateMedia({ reducedMotion: 'reduce' });
