@@ -8,9 +8,31 @@ export function journeyProgress(top: number, viewport: number, header = 71) {
   return Math.min(1, Math.max(0, (header - top) / (viewport * 0.85)));
 }
 
-// The book text reaches full opacity when CSS --end = (time - 0.73) * 4 reaches 1.
+// AppScene also emits these as CSS custom properties on the artwork.
+export const timing = {
+  fadeRate: 4,
+  playStart: 0.21,
+  playRate: 1.38,
+  motionStart: 0.19,
+  motionRate: 1.88,
+  keySpan: 0.74,
+  endStart: 0.73,
+  endRate: 4,
+};
+
+export function galleryIndex(time: number, count: number) {
+  if (time * timing.fadeRate < 0.5) return -1;
+  const play = Math.min(1, Math.max(0, (time - timing.playStart) * timing.playRate));
+  return Math.round(play * (count - 1));
+}
+
+export function typedWord(time: number, keys: string[]) {
+  const progress = Math.min(1, Math.max(0, (time - timing.motionStart) * timing.motionRate));
+  return keys.filter((_, i) => progress >= ((i + 1) / keys.length) * timing.keySpan).join('');
+}
+
 export function bookAnswerVisible(percent: number) {
-  return percent >= 98;
+  return (percent / 100 - timing.endStart) * timing.endRate >= 1;
 }
 
 export function productProgress(top: number, height: number, stageHeight: number, header: number) {
@@ -80,6 +102,8 @@ export function setupScenes() {
       window.removeEventListener('resize', queue);
       cancelAnimationFrame(frame);
       frame = 0;
+      scrolled = false;
+      // Start reduced motion on the final frame. Manual input remains available.
       scenes.forEach((scene, index) => update(scene, index, ''));
     }
   }

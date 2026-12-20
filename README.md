@@ -7,6 +7,20 @@ AstroWind를 기반으로 만든 Apple 플랫폼 앱용 다국어 정적 마케�
 - Node.js 22.12 이상
 - pnpm 권장 (`package-lock.json`은 AstroWind 원본 호환을 위해 남아 있지만 이 프로젝트의 현재 작업 잠금 파일은 `pnpm-lock.yaml`입니다.)
 
+## 앱 상세 페이지 회귀 검사
+
+의존성 설치 후 아래 명령으로 로컬 빌드 결과를 검사합니다. 별도 개발 서버는 필요하지 않습니다.
+
+```bash
+pnpm exec playwright install chromium webkit
+pnpm build
+pnpm test:browser
+```
+
+기본 경로와 기본 콘텐츠에서 Chromium·WebKit으로 한국어·영어·일본어 상세 탐색 바의 너비 960/961px, 높이 480/481px 경계를 확인합니다. 출시 앱과 출시 예정 앱, 책 장면을 사용하는 예시 앱이 바뀌면 `scripts/test-product-browser.mjs`의 대상도 갱신하세요.
+
+Safari 실기기에서는 VoiceOver를 켜고 AnswerByChance의 ‘책장 넘기기’를 확인합니다. 장식용 책 본문이 별도 탐색 항목으로 읽히지 않고, 슬라이더에서 97%까지는 진행률만, 98%부터는 답변까지 한 번 읽혀야 합니다. 창 크기를 바꾸면 수동 선택을 유지하고 ‘동작 줄이기’를 켜면 마지막 장면(100%)으로 전환되어야 합니다. 이후에도 수동 조절이 가능해야 합니다. 자동 검사는 실제 음성 낭독을 대체하지 않습니다.
+
 ## 개발 서버
 
 ```bash

@@ -5,7 +5,19 @@ import {
   productProgress,
   flowingProgress,
   bookAnswerVisible,
+  galleryIndex,
+  typedWord,
 } from '../src/scripts/scroll-scenes';
+
+test('gallery moves from icon to nearest screenshot and back', () => {
+  expect([0, 0.12, 0.13, 0.5, 1, 0].map((t) => galleryIndex(t, 3))).toEqual([-1, -1, 0, 1, 2, -1]);
+  expect(galleryIndex(1, 1)).toBe(0);
+});
+
+test('typing follows the localized key count in both directions', () => {
+  expect([0, 0.4, 1, 0.4].map((t) => typedWord(t, [...'달빛']))).toEqual(['', '달', '달빛', '달']);
+  expect(typedWord(0.4, [...'MOON'])).toBe('MO');
+});
 
 test('book answer is announced at full opacity and hidden on rewind', () => {
   expect([97, 98, 99, 100, 97].map(bookAnswerVisible)).toEqual([false, true, true, true, false]);
