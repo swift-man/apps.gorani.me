@@ -1,0 +1,25 @@
+name: Browser regression
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          runtime: node@24
+          cache: true
+          require-lockfile: true
+      - run: pnpm run build
+        env:
+          PUBLIC_BASE_PATH: /
+      - run: pnpm exec playwright install --with-deps chromium webkit
+      - run: pnpm run test:browser

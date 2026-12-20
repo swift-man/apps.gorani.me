@@ -1,19 +1,111 @@
 import assert from 'node:assert/strict';
+import { statSync } from 'node:fs';
 import { chromium, webkit } from 'playwright';
 import { preview } from 'vite';
+import { galleryServer } from './browser-fixture.mjs';
+
+const prefixes = ['/', '/en/', '/ja/'];
+const examples = [
+  ['andromeda-17k', '.store-button'],
+  ['answer-by-chance', '.coming-soon-badge'],
+];
+const pages = prefixes.flatMap((prefix) => examples.map(([slug]) => prefix + slug + '/'));
+pages.push('/en/word-rush/');
+const sources = [
+  'src/data/site.json',
+  ...new Set(pages.map((path) => 'src/data/apps/' + path.split('/').at(-2) + '.json')),
+  'src/components/apps/AppScene.astro',
+  'src/scripts/scroll-scenes.ts',
+  'src/views/AppDetailPage.astro',
+  'src/assets/styles/site.css',
+];
+for (const path of pages) {
+  const file = 'dist' + path + 'index.html';
+  const output = statSync(file, { throwIfNoEntry: false });
+  assert.ok(output?.isFile(), 'Missing ' + file + '. Run pnpm build before pnpm test:browser.');
+  for (const source of sources) {
+    assert.ok(statSync(source).mtimeMs <= output.mtimeMs, source + ' changed since build. Run pnpm build again.');
+  }
+}
+
+async function scrollScene(page, target) {
+  await page.locator('[data-scene="product"]').evaluate((scene, time) => {
+    const stage = scene.querySelector('[data-product]');
+    const header = parseFloat(getComputedStyle(stage).top);
+    const rect = scene.getBoundingClientRect();
+    window.scrollTo({
+      top: scrollY + rect.top - header + (rect.height - stage.getBoundingClientRect().height) * time,
+      behavior: 'instant',
+    });
+  }, target);
+  await page.waitForFunction((target) => {
+    const time = Number(document.querySelector('[data-scene="product"]').style.getPropertyValue('--progress'));
+    return Math.abs(time - target) < 0.001;
+  }, target);
+}
+
+async function checkTransitions(page, galleryURL) {
+  await page.goto(galleryURL);
+  await page.getByRole('slider').waitFor();
+  // Index 0 is the icon. The first two screenshots cross at about 39.12%.
+  for (const [time, expected] of [
+    [0.122, 0],
+    [0.128, 1],
+    [0.389, 1],
+    [0.394, 2],
+    [0.389, 1],
+    [0.122, 0],
+  ]) {
+    await scrollScene(page, time);
+    const state = await page.locator('.montage').evaluate(async (el) => {
+      const images = [...el.querySelectorAll('img')];
+      const opacity = images.map((img) => Number(getComputedStyle(img).opacity));
+      const selected = opacity.indexOf(Math.max(...opacity));
+      const image = images[selected];
+      await image.decode();
+      if (!image.complete || !image.naturalWidth) throw new Error('Gallery image unavailable: ' + image.src);
+      const input = document.querySelector('[data-scene-range]');
+      const labels = [input.dataset.iconLabel, ...JSON.parse(input.dataset.captions)];
+      return [selected, labels.indexOf(input.getAttribute('aria-valuetext').split(', ').slice(1).join(', '))];
+    });
+    assert.deepEqual(state, [expected, expected], 'Gallery image and announcement at ' + time);
+  }
+  await page.goto('/en/word-rush/');
+  await page.getByRole('slider').waitFor();
+  await page.evaluate(() => document.fonts.ready.then(() => true));
+  for (const [time, expected] of [
+    [0.286, ''],
+    [0.291, 'M'],
+    [0.385, 'M'],
+    [0.39, 'MO'],
+    [0.385, 'M'],
+  ]) {
+    await scrollScene(page, time);
+    const state = await page.locator('.keys').evaluate((el) => {
+      // AppScene.astro: an untouched key starts at 0.22 before --hit increases.
+      const idleOpacity = 0.22;
+      const typed = [...el.querySelectorAll('kbd')]
+        .filter((key) => Number(getComputedStyle(key).opacity) > idleOpacity)
+        .map((key) => key.textContent)
+        .join('');
+      const label = document.querySelector('[data-scene-range]').getAttribute('aria-valuetext');
+      return [typed, label.split(', ')[1] || ''];
+    });
+    assert.deepEqual(state, [expected, expected], 'Typed keys and announcement at ' + time);
+  }
+}
 
 const server = await preview({ configFile: false, preview: { host: '127.0.0.1', port: 0 } });
+let gallery;
 try {
+  gallery = await galleryServer();
   for (const engine of [chromium, webkit]) {
     const browser = await engine.launch();
     try {
       const page = await browser.newPage({ baseURL: server.resolvedUrls.local[0], reducedMotion: 'reduce' });
       page.setDefaultTimeout(5000);
-      for (const prefix of ['/', '/en/', '/ja/']) {
-        for (const [slug, action] of [
-          ['andromeda-17k', '.store-button'],
-          ['answer-by-chance', '.coming-soon-badge'],
-        ]) {
+      for (const prefix of prefixes) {
+        for (const [slug, action] of examples) {
           await page.goto(prefix + slug + '/');
           const nav = page.locator('.product-nav');
           await nav.locator(action).waitFor();
@@ -52,20 +144,13 @@ try {
 
       await page.emulateMedia({ reducedMotion: 'no-preference' });
       await page.setViewportSize({ width: 961, height: 800 });
+      await checkTransitions(page, gallery.resolvedUrls.local[0]);
       await page.goto('/en/answer-by-chance/');
       const slider = page.getByRole('slider', { name: 'Turn the page' });
       await slider.waitFor();
       await page.evaluate(() => document.fonts.ready.then(() => true));
       for (const time of [0.975, 0.982, 0.975]) {
-        await page.locator('[data-scene="product"]').evaluate((scene, time) => {
-          const stage = scene.querySelector('[data-product]');
-          const header = parseFloat(getComputedStyle(stage).top);
-          const rect = scene.getBoundingClientRect();
-          window.scrollTo({
-            top: scrollY + rect.top - header + (rect.height - stage.getBoundingClientRect().height) * time,
-            behavior: 'instant',
-          });
-        }, time);
+        await scrollScene(page, time);
         await page.waitForFunction((target) => {
           const time = Number(document.querySelector('[data-scene="product"]').style.getPropertyValue('--progress'));
           const label = document.querySelector('[data-scene-range]').getAttribute('aria-valuetext');
@@ -115,5 +200,5 @@ try {
     }
   }
 } finally {
-  await server.close();
+  await Promise.all([server.close(), gallery?.close()]);
 }

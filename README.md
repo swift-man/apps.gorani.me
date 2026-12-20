@@ -17,7 +17,9 @@ pnpm build
 pnpm test:browser
 ```
 
-기본 경로와 기본 콘텐츠에서 Chromium·WebKit으로 한국어·영어·일본어 상세 탐색 바의 너비 960/961px, 높이 480/481px 경계를 확인합니다. 출시 앱과 출시 예정 앱, 책 장면을 사용하는 예시 앱이 바뀌면 `scripts/test-product-browser.mjs`의 대상도 갱신하세요.
+기본 경로와 기본 콘텐츠에서 Chromium·WebKit으로 한국어·영어·일본어 상세 탐색 바의 너비 960/961px, 높이 480/481px 경계를 확인합니다. 책·타이핑·갤러리 장면의 자동 스크롤 전환 전후로 화면과 낭독용 텍스트도 비교합니다. 갤러리는 Word Rush의 스크린샷 3장과 실제 AppScene 컴포넌트로 `test-results/gallery`에 별도 빌드하며 배포되지 않습니다. 예시 앱이나 장면이 바뀌면 `scripts/test-product-browser.mjs`와 `tests/fixtures/gallery`도 갱신하세요.
+
+검사 대상 HTML이 없거나 주요 장면 소스, `src/data/site.json`, 검사 대상 앱의 JSON이 결과물보다 최신이면 검사를 중단합니다. 그 밖의 콘텐츠나 설정을 바꾼 뒤에도 `pnpm build`를 다시 실행하세요. GitHub에서는 기본 브랜치에 반영된 후 **Actions → Browser regression → Run workflow**에서 대상 브랜치를 선택합니다. 새 빌드로 검사만 실행하며 GitHub Pages에 배포하지 않습니다.
 
 Safari 실기기에서는 VoiceOver를 켜고 AnswerByChance의 ‘책장 넘기기’를 확인합니다. 장식용 책 본문이 별도 탐색 항목으로 읽히지 않고, 슬라이더에서 97%까지는 진행률만, 98%부터는 답변까지 한 번 읽혀야 합니다. 창 크기를 바꾸면 수동 선택을 유지하고 ‘동작 줄이기’를 켜면 마지막 장면(100%)으로 전환되어야 합니다. 이후에도 수동 조절이 가능해야 합니다. 자동 검사는 실제 음성 낭독을 대체하지 않습니다.
 
