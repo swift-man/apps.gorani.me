@@ -12,6 +12,8 @@ const examples = [
 const pages = prefixes.flatMap((prefix) => examples.map(([slug]) => prefix + slug + '/'));
 pages.push('/en/word-rush/');
 const sources = [
+  'src/data/site.json',
+  ...new Set(pages.map((path) => 'src/data/apps/' + path.split('/').at(-2) + '.json')),
   'src/components/apps/AppScene.astro',
   'src/scripts/scroll-scenes.ts',
   'src/views/AppDetailPage.astro',
@@ -55,14 +57,16 @@ async function checkTransitions(page, galleryURL) {
     [0.122, 0],
   ]) {
     await scrollScene(page, time);
-    const state = await page.locator('.montage').evaluate((el) => {
-      const opacity = [...el.querySelectorAll('img')].map((img) => Number(getComputedStyle(img).opacity));
+    const state = await page.locator('.montage').evaluate(async (el) => {
+      const images = [...el.querySelectorAll('img')];
+      const opacity = images.map((img) => Number(getComputedStyle(img).opacity));
+      const selected = opacity.indexOf(Math.max(...opacity));
+      const image = images[selected];
+      await image.decode();
+      if (!image.complete || !image.naturalWidth) throw new Error('Gallery image unavailable: ' + image.src);
       const input = document.querySelector('[data-scene-range]');
       const labels = [input.dataset.iconLabel, ...JSON.parse(input.dataset.captions)];
-      return [
-        opacity.indexOf(Math.max(...opacity)),
-        labels.indexOf(input.getAttribute('aria-valuetext').split(', ').slice(1).join(', ')),
-      ];
+      return [selected, labels.indexOf(input.getAttribute('aria-valuetext').split(', ').slice(1).join(', '))];
     });
     assert.deepEqual(state, [expected, expected], 'Gallery image and announcement at ' + time);
   }
@@ -78,8 +82,10 @@ async function checkTransitions(page, galleryURL) {
   ]) {
     await scrollScene(page, time);
     const state = await page.locator('.keys').evaluate((el) => {
+      // AppScene.astro: an untouched key starts at 0.22 before --hit increases.
+      const idleOpacity = 0.22;
       const typed = [...el.querySelectorAll('kbd')]
-        .filter((key) => Number(getComputedStyle(key).opacity) > 0.22)
+        .filter((key) => Number(getComputedStyle(key).opacity) > idleOpacity)
         .map((key) => key.textContent)
         .join('');
       const label = document.querySelector('[data-scene-range]').getAttribute('aria-valuetext');
