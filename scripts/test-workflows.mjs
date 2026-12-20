@@ -90,4 +90,17 @@ assertDoesNotBypassFailure(manualDeployStep, 'Manual Pages deployment step');
 assertPinnedActions(ci);
 assertPinnedActions(manualDeploy);
 
+const browser = loadWorkflow('.github/workflows/browser.yml');
+assert.equal(browser.on, 'workflow_dispatch');
+assert.deepEqual(browser.permissions, { contents: 'read' });
+assert.deepEqual(Object.keys(browser.jobs), ['browser']);
+assertPinnedActions(browser);
+assertDoesNotBypassFailure(browser.jobs.browser, 'Browser regression job');
+const commands = browser.jobs.browser.steps.filter((step) => step.run);
+assert.deepEqual(
+  commands.map((step) => step.run),
+  ['pnpm run build', 'pnpm exec playwright install --with-deps chromium webkit', 'pnpm run test:browser']
+);
+for (const step of commands) assertDoesNotBypassFailure(step, step.run);
+
 console.log('GitHub Actions workflow topology validated.');

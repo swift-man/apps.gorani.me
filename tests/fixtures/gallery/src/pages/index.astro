@@ -1,0 +1,26 @@
+---
+import AppScene from '~/components/apps/AppScene.astro';
+import { apps } from '~/data/apps';
+
+const sample = apps.find((app) => app.slug === 'word-rush');
+if (!sample) throw new Error('Gallery test requires the Word Rush sample');
+---
+
+<html lang="en">
+  <head><title>Gallery test</title></head>
+  <body>
+    <AppScene app={{ ...sample, detailScene: 'gallery' }} locale="en" motion={true} />
+    <script>
+      import { setupScenes } from '~/scripts/scroll-scenes';
+      setupScenes();
+    </script>
+  </body>
+</html>
+<style is:global>
+  :root {
+    --header-height: 0px;
+  }
+  body {
+    margin: 0;
+  }
+</style>
