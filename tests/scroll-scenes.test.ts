@@ -1,5 +1,26 @@
 import { expect, test } from 'vitest';
-import { progress, journeyProgress } from '../src/scripts/scroll-scenes';
+import {
+  progress,
+  journeyProgress,
+  productProgress,
+  flowingProgress,
+  bookAnswerVisible,
+} from '../src/scripts/scroll-scenes';
+
+test('book answer is announced at full opacity and hidden on rewind', () => {
+  expect([97, 98, 99, 100, 97].map(bookAnswerVisible)).toEqual([false, true, true, true, false]);
+});
+
+test('flowing previews clamp and reverse even in short windows', () => {
+  expect([900, 310, -90, 310].map((top) => flowingProgress(top, 300, 800, 0))).toEqual([0, 0.5, 1, 0.5]);
+  expect(flowingProgress(0, 300, 60, 71)).toBe(0);
+});
+
+test('product preview spans the actual sticky distance in either direction', () => {
+  expect([100, 71, -729, -1529, -1729, -729].map((top) => productProgress(top, 2329, 729, 71))).toEqual([
+    0, 0, 0.5, 1, 1, 0.5,
+  ]);
+});
 
 test('hero zoom starts below the header and stops at full size', () => {
   expect(progress(71, 1200, 800, true)).toBe(0);

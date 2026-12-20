@@ -4,11 +4,13 @@ import AppScene from '../src/components/apps/AppScene.astro';
 import { appSchema } from '../src/data/app-schema';
 import { apps } from '../src/data/apps';
 
-test.each(apps)('renders one decorative product scene for $slug', async (app) => {
+test.each(apps)('renders one controllable product scene for $slug', async (app) => {
   const container = await AstroContainer.create();
   const html = await container.renderToString(AppScene, { props: { app, locale: 'ko', motion: true } });
   expect(html).toContain('data-scene="product"');
   expect(html).toContain('aria-hidden="true"');
+  expect(html).toContain('type="range"');
+  expect(html).toContain('data-scene-range');
   expect(html.match(/class="(exports|sky|rush|book|montage)"/g)).toHaveLength(1);
   const layers = { gallery: 'halo', scale: 'tick', cosmos: 'wave', typing: 'combo', book: 'bookmark' };
   expect(html).toContain(`class="${layers[app.detailScene]}"`);
@@ -46,5 +48,6 @@ test('new apps default to a montage for one or many screenshots', async () => {
     const html = await container.renderToString(AppScene, { props: { app, locale: 'en', motion: true } });
     expect(html.match(/class="still"/g)).toHaveLength(count);
     expect(html).toContain('data-product="gallery"');
+    expect(html).toContain('data-icon-label="App icon"');
   }
 });
