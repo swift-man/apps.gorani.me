@@ -82,7 +82,13 @@ const film = homeVideo.enabled && homeVideo.scrub;
                     <span class="sr-only">{app.name}</span>
                     <span aria-hidden="true">→</span>
                   </a>
-                  <AppStoreButton url={app.appStoreUrl} platform={app.platform} locale={locale} compact />
+                  <AppStoreButton
+                    appName={app.name}
+                    url={app.appStoreUrl}
+                    platform={app.platform}
+                    locale={locale}
+                    compact
+                  />
                 </div>
               </div>
               <div class="art" data-film={!media ? app.theme : undefined}>
@@ -271,11 +277,10 @@ const film = homeVideo.enabled && homeVideo.scrub;
     align-items: center;
     gap: 16px;
   }
-  .copy :global(.store-button-overline) {
-    opacity: 1;
-  }
-  .copy :global(.store-button:hover) {
-    text-decoration: underline;
+  .copy :global(.store-button) {
+    background: transparent;
+    color: inherit;
+    border: 1px solid;
   }
   .art > img,
   .art video {

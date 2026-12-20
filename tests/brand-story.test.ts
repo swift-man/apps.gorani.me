@@ -5,6 +5,18 @@ import { siteConfig } from '../src/config/site';
 import { catalogSlugs } from '../src/data/app-slugs';
 import { apps, featuredApps } from '../src/data/apps';
 
+test('showcase store links identify their app to screen readers', async () => {
+  const container = await AstroContainer.create();
+  const html = await container.renderToString(BrandStory, { props: { locale: 'ko' } });
+  const links = html.match(/<a\b[^>]*class="store-button[^"]*"[^>]*>.*?<\/a>/gs) ?? [];
+  const released = featuredApps.filter((app) => app.appStoreUrl);
+  expect(links).toHaveLength(released.length);
+  for (const app of released) {
+    const link = links.find((item) => item.includes(`href="${app.appStoreUrl}"`));
+    expect(link?.match(/<span class="sr-only"[^>]*>([^<]+)<\/span>/)?.[1].trim()).toBe(`${app.name}:`);
+  }
+});
+
 test('static mode supports video, upload and image with localized links', async () => {
   const container = await AstroContainer.create();
   const original = structuredClone(siteConfig);
