@@ -1,4 +1,5 @@
 import type { Locale } from '~/config/site';
+import { assertIsoDate } from '~/utils/iso-date.mjs';
 import { APP_SLUGS, type AppSlug } from './app-slugs';
 
 export interface PrivacyCopy {
@@ -14,7 +15,10 @@ export interface PrivacyCopy {
 
 export interface AppPrivacyPolicy {
   appSlug: AppSlug;
-  disclosureUrl: string;
+  /** App Store 개인정보 공개 페이지. 출시 전에는 비워 두고 링크를 숨긴다. */
+  disclosureUrl?: string;
+  /** 이 앱만의 최종 업데이트 날짜. 없으면 `siteConfig.privacyLastUpdated`를 쓴다. */
+  lastUpdated?: string;
   content: Record<Locale, PrivacyCopy>;
 }
 
@@ -187,9 +191,66 @@ export const privacyPolicies: AppPrivacyPolicy[] = [
       },
     },
   },
+  {
+    appSlug: 'safe-keys',
+    lastUpdated: '2026-12-25',
+    content: {
+      ko: {
+        intro: 'App Store 출시를 앞둔 앱의 구성을 기준으로 작성한 SafeKeys 개인정보처리방침입니다.',
+        collectedInfo:
+          'SafeKeys 개발자는 어떤 개인정보도 수집하지 않습니다. 개발자 서버와 회원 가입이 없고, 사용 통계·진단 데이터·광고 식별자를 수집하거나 사용자를 추적하지 않습니다. 저장한 API 키, 비밀번호, 계정 이름, 메모, 만료일은 기기의 Apple 키체인에 저장됩니다. iCloud 동기화를 켜면 이 내용이 Apple의 iCloud 키체인을 통해 같은 Apple 계정을 쓰는 내 기기끼리 동기화되며, 개발자는 볼 수 없습니다.',
+        permissions:
+          'Face ID, Touch ID, 기기 암호는 앱의 잠금을 풀 때만 쓰며, 확인은 운영체제가 처리하고 앱은 생체 정보를 받지 않습니다. 알림은 만료일을 알리는 데만 쓰고 기기 안에서 예약됩니다. 프로바이더 아이콘으로 쓸 이미지는 직접 고른 파일만 읽습니다.',
+        payments:
+          'iCloud 동기화 구독의 결제와 구독 상태 확인은 Apple의 App Store가 처리합니다. 개발자는 결제 카드 정보나 개인 App Store 계정 정보를 받지 않습니다.',
+        thirdParties:
+          '제3자 광고, 분석, 추적 SDK를 사용하지 않습니다. iCloud 키체인과 App Store 구독에는 Apple의 약관과 개인정보 보호 기준이 적용됩니다.',
+        children:
+          '아동을 포함한 어떤 사용자로부터도 개인정보를 수집하지 않습니다. 이메일로 문의하면 이메일 주소와 문의 내용은 답변을 위해서만 사용합니다.',
+        changes:
+          '데이터 처리 방식이 바뀌면 해당 기능을 배포하기 전에 App Store 공개 내용과 이 방침을 함께 업데이트합니다.',
+        contact: 'SafeKeys의 개인정보 처리에 관한 문의는 아래 이메일로 보내 주세요. API 키나 비밀번호는 적지 마세요.',
+      },
+      en: {
+        intro: 'This SafeKeys privacy notice is based on how the app is built ahead of its App Store release.',
+        collectedInfo:
+          'The developer of SafeKeys does not collect any personal information. There is no developer server and no sign-up, and the app does not collect usage analytics, diagnostics, or advertising identifiers or track you. The API keys, passwords, account names, notes, and expiration dates you save are stored in the Apple Keychain on your device. If you turn on iCloud Sync, they sync through Apple’s iCloud Keychain between your devices signed in to the same Apple Account. The developer cannot see them.',
+        permissions:
+          'Face ID, Touch ID, and your device passcode are used only to unlock the app. The operating system performs the check, and the app never receives biometric data. Notifications are used only for expiration reminders and are scheduled on your device. For provider icons, the app reads only the image files you choose.',
+        payments:
+          'Apple’s App Store processes payments and subscription status for iCloud Sync. The developer does not receive payment-card details or personal App Store account information.',
+        thirdParties:
+          'The app does not use third-party advertising, analytics, or tracking SDKs. Apple’s terms and privacy practices apply to iCloud Keychain and App Store subscriptions.',
+        children:
+          'The app does not collect personal information from anyone, including children. If you contact us by email, your address and message are used only to reply.',
+        changes:
+          'If the way data is handled changes, the App Store disclosure and this notice will be updated before that feature is released.',
+        contact:
+          'Send privacy questions about SafeKeys to the email address below. Please do not include API keys or passwords.',
+      },
+      ja: {
+        intro: 'App Storeでの公開を控えたアプリの構成に基づくSafeKeysのプライバシーポリシーです。',
+        collectedInfo:
+          'SafeKeysの開発者は個人情報を一切収集しません。開発者のサーバーや会員登録はなく、利用統計、診断データ、広告識別子の収集やユーザーの追跡も行いません。保存したAPIキー、パスワード、アカウント名、メモ、有効期限は、デバイスのAppleキーチェーンに保存されます。iCloud同期をオンにすると、AppleのiCloudキーチェーンを通じて、同じApple Accountを使う自分のデバイス間で同期されます。開発者が内容を見ることはできません。',
+        permissions:
+          'Face ID、Touch ID、デバイスのパスコードは、アプリのロック解除にのみ使用します。確認はOSが行い、アプリが生体情報を受け取ることはありません。通知は有効期限のお知らせにのみ使用し、デバイス内で予約されます。プロバイダのアイコンに使う画像は、ユーザーが選んだファイルだけを読み込みます。',
+        payments:
+          'iCloud同期のサブスクリプションの支払いと登録状態の確認は、AppleのApp Storeが処理します。開発者がカード情報や個人のApp Storeアカウント情報を受け取ることはありません。',
+        thirdParties:
+          '第三者の広告、分析、追跡SDKは使用しません。iCloudキーチェーンとApp StoreのサブスクリプションにはAppleの規約とプライバシー基準が適用されます。',
+        children:
+          '子どもを含むどのユーザーからも個人情報を収集しません。メールでお問い合わせいただいた場合、メールアドレスと内容は返信のためにのみ使用します。',
+        changes:
+          'データの取り扱いが変わる場合は、その機能を公開する前にApp Storeの表示と本ポリシーを併せて更新します。',
+        contact:
+          'SafeKeysのプライバシーに関するお問い合わせは、以下のメールアドレスまでお送りください。APIキーやパスワードは記載しないでください。',
+      },
+    },
+  },
 ];
 
 for (const policy of privacyPolicies) {
   if (!APP_SLUGS.includes(policy.appSlug)) throw new Error(`Unknown app in privacy policies: ${policy.appSlug}`);
+  if (policy.lastUpdated) assertIsoDate(policy.lastUpdated, `privacyPolicies.${policy.appSlug}.lastUpdated`);
 }
 export const getPrivacyPolicy = (appSlug: string) => privacyPolicies.find((policy) => policy.appSlug === appSlug);

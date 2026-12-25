@@ -15,6 +15,7 @@ const t = getUI(locale);
 const policy = getPrivacyPolicy(app.slug);
 if (!policy) throw new Error(`No published privacy policy found for ${app.slug}`);
 const copy = policy.content[locale];
+const lastUpdated = policy.lastUpdated ?? siteConfig.privacyLastUpdated;
 const sections = [
   { title: t.collectedInfo, text: copy.collectedInfo },
   { title: t.permissions, text: copy.permissions },
@@ -38,11 +39,16 @@ const contactSubject = encodeURIComponent(`[${app.name}] Privacy inquiry`);
     <div class="shell narrow">
       <a class="back-link" href={localizedPath(locale, appPath(app.slug))}>← {app.name}</a><p class="eyebrow">
         {t.privacyPolicy}
-      </p><h1>{app.name}</h1><p>{copy.intro}</p><time datetime={siteConfig.privacyLastUpdated}
-        >{t.lastUpdated}: {formatDate(siteConfig.privacyLastUpdated, locale)}</time
-      ><a href={policy.disclosureUrl} target="_blank" rel="noopener noreferrer"
-        >{t.privacyDisclosureSource}<span aria-hidden="true">↗</span></a
-      >
+      </p><h1>{app.name}</h1><p>{copy.intro}</p><time datetime={lastUpdated}
+        >{t.lastUpdated}: {formatDate(lastUpdated, locale)}</time
+      >{
+        policy.disclosureUrl && (
+          <a href={policy.disclosureUrl} target="_blank" rel="noopener noreferrer">
+            {t.privacyDisclosureSource}
+            <span aria-hidden="true">↗</span>
+          </a>
+        )
+      }
     </div>
   </section>
   <article class="policy-content shell narrow">

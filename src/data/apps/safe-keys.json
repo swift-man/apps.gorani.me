@@ -1,0 +1,223 @@
+{
+  "slug": "safe-keys",
+  "name": "SafeKeys",
+  "platform": "iPhone, iPad & Mac",
+  "platformGroup": "mobile",
+  "category": "Utilities",
+  "icon": "/images/apps/safe-keys/icon.webp",
+  "heroImage": "/images/apps/safe-keys/hero.webp",
+  "heroSize": {
+    "width": 1200,
+    "height": 900
+  },
+  "screenshots": [
+    {
+      "src": "/images/apps/safe-keys/screenshot-1.webp",
+      "width": 720,
+      "height": 1565,
+      "label": {
+        "ko": "SafeKeys 소개 화면",
+        "en": "SafeKeys introduction",
+        "ja": "SafeKeysの紹介画面"
+      }
+    },
+    {
+      "src": "/images/apps/safe-keys/screenshot-2.webp",
+      "width": 720,
+      "height": 1565,
+      "label": {
+        "ko": "SafeKeys 네트워크 안내 화면",
+        "en": "SafeKeys network notice",
+        "ja": "SafeKeysのネットワークの案内画面"
+      }
+    },
+    {
+      "src": "/images/apps/safe-keys/screenshot-3.webp",
+      "width": 720,
+      "height": 1565,
+      "label": {
+        "ko": "SafeKeys 보관 방식 안내 화면",
+        "en": "SafeKeys storage notice",
+        "ja": "SafeKeysの保管方法の案内画面"
+      }
+    }
+  ],
+  "ogImage": "/images/apps/safe-keys/og.webp",
+  "appStoreUrl": null,
+  "status": "coming-soon",
+  "showcase": {
+    "order": 50,
+    "effect": "rise",
+    "backdrop": "theme",
+    "video": "",
+    "externalUrl": ""
+  },
+  "detailScene": "gallery",
+  "theme": "neutral",
+  "appleServices": [],
+  "privacyStatus": "published",
+  "content": {
+    "ko": {
+      "title": "흩어진 키를 한곳에 안전하게.",
+      "shortDescription": "API 키와 비밀번호를 Apple 키체인에만 보관하고, 만료일을 알려 주는 iPhone·iPad·Mac 앱입니다.",
+      "longDescription": "메모장과 메신저에 흩어진 API 키와 비밀번호를 모아 두고, 필요할 때 찾아서 바로 복사하세요. 내용은 Apple 키체인에 암호화되어 저장되며 개발자 서버로 보내지 않습니다.",
+      "features": [
+        "Apple 키체인에 암호화 저장",
+        "Face ID·Touch ID·기기 암호 잠금",
+        "만료 30일·7일·1일 전과 당일 알림",
+        "복사한 시크릿을 30초 뒤 클립보드에서 삭제",
+        "구독하면 쓸 수 있는 iCloud 동기화"
+      ],
+      "steps": [
+        {
+          "title": "키를 붙여 넣으세요",
+          "description": "프로바이더를 자동으로 인식해 아이콘을 붙입니다."
+        },
+        {
+          "title": "만료일을 적어 두세요",
+          "description": "만료가 다가오면 기기 알림으로 알려 드립니다."
+        },
+        {
+          "title": "찾아서 복사하세요",
+          "description": "이름, 프로바이더, 메모로 검색해 바로 복사합니다."
+        }
+      ],
+      "faq": [
+        {
+          "question": "저장한 키를 개발자가 볼 수 있나요?",
+          "answer": "아니요. 개발자 서버가 없고, 내용은 기기의 Apple 키체인에 저장됩니다."
+        },
+        {
+          "question": "다른 기기와 동기화할 수 있나요?",
+          "answer": "구독한 뒤 설정에서 iCloud 동기화를 켜면 Apple의 iCloud 키체인을 통해 내 기기끼리 동기화됩니다. 각 기기에서 같은 Apple 계정으로 로그인하고 iCloud 키체인을 켜 두어야 합니다."
+        },
+        {
+          "question": "구독을 해지하려면 어떻게 하나요?",
+          "answer": "App Store의 구독 관리에서 해지할 수 있습니다. 구독이 끝나면 동기화가 꺼지고, 저장한 내용은 기기에 그대로 남습니다."
+        },
+        {
+          "question": "구독했는데 동기화를 켤 수 없어요.",
+          "answer": "앱의 잠금을 풀고 설정에서 '구매 복원'을 눌러 주세요."
+        },
+        {
+          "question": "만료 알림이 오지 않아요.",
+          "answer": "기기 설정에서 SafeKeys의 알림이 허용되어 있는지 확인해 주세요."
+        },
+        {
+          "question": "문의할 때 키를 보내야 하나요?",
+          "answer": "아니요. API 키나 비밀번호는 이메일에 적거나 화면에 담아 보내지 마세요."
+        }
+      ],
+      "seoTitle": "SafeKeys for iPhone, iPad & Mac — Gorani Apps",
+      "seoDescription": "API 키와 비밀번호를 Apple 키체인에 보관하고 만료일을 알려 주는 iPhone·iPad·Mac 앱입니다."
+    },
+    "en": {
+      "title": "Scattered keys, safe in one place.",
+      "shortDescription": "An iPhone, iPad, and Mac app that keeps API keys and passwords in the Apple Keychain and reminds you before they expire.",
+      "longDescription": "Gather the API keys and passwords scattered across notes and chats, then find and copy them when you need them. Everything is stored encrypted in the Apple Keychain and is never sent to a developer server.",
+      "features": [
+        "Encrypted storage in the Apple Keychain",
+        "Face ID, Touch ID, or device passcode lock",
+        "Reminders 30, 7, and 1 day before expiration and on the day",
+        "Copied secrets cleared from the clipboard after 30 seconds",
+        "Optional iCloud sync with a subscription"
+      ],
+      "steps": [
+        {
+          "title": "Paste a key",
+          "description": "SafeKeys recognizes the provider and adds its icon."
+        },
+        {
+          "title": "Add an expiration date",
+          "description": "Get a notification on your device as the date approaches."
+        },
+        {
+          "title": "Find it and copy it",
+          "description": "Search by name, provider, or note, then copy right away."
+        }
+      ],
+      "faq": [
+        {
+          "question": "Can the developer see my saved keys?",
+          "answer": "No. There is no developer server. Your items are stored in the Apple Keychain on your device."
+        },
+        {
+          "question": "Can I sync with my other devices?",
+          "answer": "Yes. Subscribe, then turn on iCloud Sync in Settings to sync your own devices through Apple’s iCloud Keychain. Each device must be signed in to the same Apple Account with iCloud Keychain turned on."
+        },
+        {
+          "question": "How do I cancel my subscription?",
+          "answer": "Cancel in your App Store subscription settings. When the subscription ends, syncing turns off and your saved items stay on your device."
+        },
+        {
+          "question": "I subscribed but can’t turn on sync.",
+          "answer": "Unlock the app, then choose Restore Purchases in Settings."
+        },
+        {
+          "question": "I’m not getting expiration reminders.",
+          "answer": "Check that notifications are allowed for SafeKeys in your device settings."
+        },
+        {
+          "question": "Should I send my key when I contact support?",
+          "answer": "No. Never include API keys or passwords in an email or a screenshot."
+        }
+      ],
+      "seoTitle": "SafeKeys for iPhone, iPad & Mac — Gorani Apps",
+      "seoDescription": "Keep API keys and passwords in the Apple Keychain and get expiration reminders on iPhone, iPad, and Mac."
+    },
+    "ja": {
+      "title": "大切なキーを、ひとつに。",
+      "shortDescription": "APIキーとパスワードをAppleのキーチェーンだけに保管し、有効期限をお知らせするiPhone・iPad・Mac用アプリです。",
+      "longDescription": "メモやメッセンジャーに散らばったAPIキーとパスワードをまとめ、必要なときにすぐ探してコピーできます。内容はAppleのキーチェーンに暗号化して保存され、開発者のサーバーに送信されることはありません。",
+      "features": [
+        "Appleのキーチェーンに暗号化して保存",
+        "Face ID・Touch ID・デバイスパスコードでロック",
+        "期限の30日前・7日前・1日前と当日に通知",
+        "コピーしたシークレットを30秒後にクリップボードから削除",
+        "サブスクリプションで使えるiCloud同期"
+      ],
+      "steps": [
+        {
+          "title": "キーを貼り付ける",
+          "description": "プロバイダを自動で認識し、アイコンを付けます。"
+        },
+        {
+          "title": "有効期限を登録する",
+          "description": "期限が近づくとデバイスの通知でお知らせします。"
+        },
+        {
+          "title": "探してコピーする",
+          "description": "名前、プロバイダ、メモで検索してすぐにコピーできます。"
+        }
+      ],
+      "faq": [
+        {
+          "question": "保存したキーを開発者が見ることはできますか？",
+          "answer": "いいえ。開発者のサーバーはなく、内容はデバイスのAppleキーチェーンに保存されます。"
+        },
+        {
+          "question": "ほかのデバイスと同期できますか？",
+          "answer": "サブスクリプションに登録して設定でiCloud同期をオンにすると、AppleのiCloudキーチェーンを通じて自分のデバイス間で同期されます。各デバイスで同じApple Accountにサインインし、iCloudキーチェーンをオンにしてください。"
+        },
+        {
+          "question": "サブスクリプションを解約するには？",
+          "answer": "App Storeのサブスクリプション管理から解約できます。期間が終わると同期はオフになり、保存した内容はデバイスに残ります。"
+        },
+        {
+          "question": "登録したのに同期をオンにできません。",
+          "answer": "アプリのロックを解除し、設定で「購入を復元」を選んでください。"
+        },
+        {
+          "question": "期限の通知が届きません。",
+          "answer": "デバイスの設定でSafeKeysの通知が許可されているか確認してください。"
+        },
+        {
+          "question": "問い合わせのときにキーを送る必要はありますか？",
+          "answer": "いいえ。APIキーやパスワードをメールに書いたり、スクリーンショットに含めたりしないでください。"
+        }
+      ],
+      "seoTitle": "SafeKeys for iPhone, iPad & Mac — Gorani Apps",
+      "seoDescription": "APIキーとパスワードをAppleのキーチェーンに保管し、有効期限をお知らせするiPhone・iPad・Mac用アプリです。"
+    }
+  }
+}
