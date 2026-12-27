@@ -1,6 +1,6 @@
 # Gorani Apps
 
-AstroWind를 기반으로 만든 Apple 플랫폼 앱용 다국어 정적 마케팅 사이트입니다. AssetScaler, Andromeda 17K, Word Rush, AnswerByChance를 앱별 JSON에서 관리하고 한국어·영어·일본어 페이지를 정적으로 생성합니다. Pages CMS를 연결하면 코드를 직접 수정하지 않고 웹 폼으로 기존 앱 콘텐츠와 이미지를 관리할 수 있습니다.
+AstroWind를 기반으로 만든 Apple 플랫폼 앱용 다국어 정적 마케팅 사이트입니다. AssetScaler, Andromeda 17K, Word Rush, AnswerByChance, Photofall을 앱별 JSON에서 관리하고 한국어·영어·일본어 페이지를 정적으로 생성합니다. Pages CMS를 연결하면 코드를 직접 수정하지 않고 웹 폼으로 기존 앱 콘텐츠와 이미지를 관리할 수 있습니다.
 
 ## 요구 환경
 
@@ -102,7 +102,8 @@ public/images/apps/
 ├─ assetscaler/
 ├─ andromeda-17k/
 ├─ word-rush/
-└─ answer-by-chance/
+├─ answer-by-chance/
+└─ photofall/
 ```
 
 한국어가 기본 언어이며 앱의 정식 URL은 짧은 slug를 사용합니다.
@@ -112,6 +113,7 @@ https://apps.gorani.me/assetscaler
 https://apps.gorani.me/andromeda-17k
 https://apps.gorani.me/word-rush
 https://apps.gorani.me/answer-by-chance
+https://apps.gorani.me/photofall
 ```
 
 영어와 일본어도 같은 slug를 유지합니다: `/en/assetscaler`, `/ja/assetscaler`. `/ko` 경로도 정적으로 생성되지만 canonical과 사이트 내부 한국어 링크는 locale 없는 기본 URL을 사용합니다.

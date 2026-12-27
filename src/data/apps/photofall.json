@@ -1,0 +1,235 @@
+{
+  "slug": "photofall",
+  "name": "Photofall",
+  "platform": "Apple TV",
+  "platformGroup": "tv",
+  "category": "Photo & Video",
+  "icon": "/images/apps/photofall/icon.webp",
+  "heroImage": "/images/apps/photofall/hero.webp",
+  "heroSize": {
+    "width": 1600,
+    "height": 900
+  },
+  "screenshots": [
+    {
+      "src": "/images/apps/photofall/screenshot-1.webp",
+      "width": 1600,
+      "height": 900,
+      "label": {
+        "ko": "바닷가 사진에 벚꽃 효과를 더한 화면",
+        "en": "Cherry blossoms over a beach photo",
+        "ja": "海辺の写真に桜のエフェクトを加えた画面"
+      }
+    },
+    {
+      "src": "/images/apps/photofall/screenshot-2.webp",
+      "width": 1600,
+      "height": 900,
+      "label": {
+        "ko": "효과와 강도를 고르는 화면",
+        "en": "Choosing an effect and its intensity",
+        "ja": "エフェクトと強さを選ぶ画面"
+      }
+    },
+    {
+      "src": "/images/apps/photofall/screenshot-3.webp",
+      "width": 1600,
+      "height": 900,
+      "label": {
+        "ko": "사진을 보면서 연 조작 패널",
+        "en": "Controls opened over a photo",
+        "ja": "写真の表示中に開いたコントロール"
+      }
+    }
+  ],
+  "ogImage": "/images/apps/photofall/og.webp",
+  "appStoreUrl": null,
+  "status": "coming-soon",
+  "showcase": {
+    "order": 50,
+    "effect": "zoom",
+    "backdrop": "theme",
+    "video": "",
+    "externalUrl": ""
+  },
+  "detailScene": "gallery",
+  "theme": "neutral",
+  "appleServices": [],
+  "privacyStatus": "pending",
+  "content": {
+    "ko": {
+      "title": "내 사진에 계절이 내립니다.",
+      "shortDescription": "내 사진에 눈, 벚꽃, 낙엽, 비 효과를 더해 Apple TV의 큰 화면에서 감상하는 앱입니다.",
+      "longDescription": "좋아하는 사진을 고르고 효과를 선택하면 거실 분위기가 달라집니다. 사진 속에 사람이 있으면 효과 일부가 사람 뒤로 내려 깊이가 느껴집니다.",
+      "features": [
+        "눈, 벚꽃, 낙엽, 비 효과",
+        "세 단계 강도와 사진 톤",
+        "사진 보관함, 앨범, 즐겨찾기",
+        "슬라이드쇼와 구도 조절",
+        "시계와 음악 제어"
+      ],
+      "steps": [
+        {
+          "title": "사진을 고르세요",
+          "description": "기본 컬렉션에서 바로 시작하거나, 사진 접근을 허용하고 내 사진에서 고릅니다."
+        },
+        {
+          "title": "효과를 선택하세요",
+          "description": "사진을 보면서 조작 패널을 열어 효과와 강도를 바꿉니다."
+        },
+        {
+          "title": "거실에서 감상하세요",
+          "description": "슬라이드쇼를 시작하거나 시계를 띄우고, 음악 앱에서 재생 중인 곡을 제어합니다."
+        }
+      ],
+      "faq": [
+        {
+          "question": "내 사진이 보이지 않아요.",
+          "answer": "Apple TV 설정에서 Photofall의 사진 접근을 허용하고 iCloud 사진을 켜 주세요. 사진이 많으면 Apple TV에 나타날 때까지 시간이 걸릴 수 있습니다."
+        },
+        {
+          "question": "갤러리에서 기본 컬렉션이 사라졌어요.",
+          "answer": "내 사진을 즐겨찾기에 추가하면 갤러리에 그 사진이 나오고 기본 컬렉션은 숨겨집니다. 내 사진을 즐겨찾기에서 모두 해제하면 다시 나타납니다."
+        },
+        {
+          "question": "원본 사진이 바뀌나요?",
+          "answer": "아니요. 효과와 사진 톤은 화면에만 적용되며 원본은 그대로 유지됩니다."
+        },
+        {
+          "question": "음악을 제어할 수 없어요.",
+          "answer": "음악 접근을 허용하고 음악 앱에서 곡을 먼저 재생해 주세요. Photofall은 음악 앱에서 재생 중인 곡을 표시하고 제어합니다."
+        },
+        {
+          "question": "iCloud 동기화를 켜면 무엇이 맞춰지나요?",
+          "answer": "효과, 강도, 사진 톤, 슬라이드쇼 간격이 같은 Apple 계정을 쓰는 기기끼리 맞춰집니다. 사진, 즐겨찾기, 구도는 포함되지 않습니다. 이 기능은 기본으로 꺼져 있습니다."
+        },
+        {
+          "question": "사진이 외부로 전송되나요?",
+          "answer": "아니요. 인물 감지를 포함한 사진 처리는 모두 Apple TV 안에서 이루어지며 개발자에게 전송되지 않습니다. 개인정보 처리방침(영어)은 https://sites.google.com/view/photofall 에서 볼 수 있습니다."
+        },
+        {
+          "question": "어떤 기기에서 쓸 수 있나요?",
+          "answer": "tvOS 26 이상을 설치한 Apple TV에서 쓸 수 있습니다."
+        }
+      ],
+      "seoTitle": "Photofall for Apple TV — Gorani Apps",
+      "seoDescription": "내 사진에 눈, 벚꽃, 낙엽, 비 효과를 더해 감상하는 Apple TV 앱입니다. 슬라이드쇼, 시계, 음악 제어를 함께 제공합니다."
+    },
+    "en": {
+      "title": "Let the seasons fall over your photos.",
+      "shortDescription": "Enjoy your own photos on Apple TV with snow, cherry blossoms, falling leaves, or rain drifting through them.",
+      "longDescription": "Choose a photo, pick an effect, and watch the room change. When there are people in the photo, part of the effect falls behind them for a sense of depth.",
+      "features": [
+        "Snow, cherry blossoms, falling leaves, and rain",
+        "Three levels of intensity and Photo Tone",
+        "Photo library, albums, and favorites",
+        "Slideshow and adjustable framing",
+        "Clock and music controls"
+      ],
+      "steps": [
+        {
+          "title": "Choose a photo",
+          "description": "Start with the built-in collection, or allow access to Photos and choose one of your own."
+        },
+        {
+          "title": "Pick an effect",
+          "description": "Open the controls while viewing a photo to change the effect and its intensity."
+        },
+        {
+          "title": "Enjoy it in the living room",
+          "description": "Start a slideshow, show a clock, or control what is playing in the Music app."
+        }
+      ],
+      "faq": [
+        {
+          "question": "Why can’t I see my photos?",
+          "answer": "In Settings on your Apple TV, allow Photofall to access Photos and turn on iCloud Photos. A large library can take some time to appear on Apple TV."
+        },
+        {
+          "question": "Why did the Default Collection disappear from the Gallery?",
+          "answer": "When you add your own photos to Favorites, the Gallery shows them and hides the Default Collection. Remove all of your own photos from Favorites to bring it back."
+        },
+        {
+          "question": "Does the app change my original photos?",
+          "answer": "No. Effects and Photo Tone are applied only on screen. Your originals are never changed."
+        },
+        {
+          "question": "Why can’t I control music?",
+          "answer": "Allow access to music, then start a song in the Music app. Photofall shows and controls what is already playing there."
+        },
+        {
+          "question": "What does iCloud Sync keep in sync?",
+          "answer": "The effect, intensity, photo tone, and slideshow interval, across devices that use the same Apple Account. Photos, favorites, and framing are not included. iCloud Sync is off by default."
+        },
+        {
+          "question": "Are my photos sent anywhere?",
+          "answer": "No. All photo processing, including the detection of people, happens on your Apple TV, and nothing is sent to the developer. Read the privacy policy at https://sites.google.com/view/photofall ."
+        },
+        {
+          "question": "Which devices does it work on?",
+          "answer": "Apple TV with tvOS 26 or later."
+        }
+      ],
+      "seoTitle": "Photofall for Apple TV — Gorani Apps",
+      "seoDescription": "Enjoy your own photos on Apple TV with snow, cherry blossoms, falling leaves, or rain, plus a slideshow, clock, and music controls."
+    },
+    "ja": {
+      "title": "自分の写真に、季節が舞い降りる。",
+      "shortDescription": "自分の写真に雪、桜、落ち葉、雨のエフェクトを加えて、Apple TVの大きな画面で楽しむアプリです。",
+      "longDescription": "お気に入りの写真とエフェクトを選ぶだけで、リビングの雰囲気が変わります。写真に人物がいるときは、エフェクトの一部が人物の後ろを通り、奥行きを感じられます。",
+      "features": [
+        "雪、桜、落ち葉、雨のエフェクト",
+        "3段階の強さと写真の色調",
+        "写真ライブラリ、アルバム、お気に入り",
+        "スライドショーと構図の調整",
+        "時計と音楽の操作"
+      ],
+      "steps": [
+        {
+          "title": "写真を選ぶ",
+          "description": "基本コレクションからすぐに始めるか、写真へのアクセスを許可して自分の写真から選びます。"
+        },
+        {
+          "title": "エフェクトを選ぶ",
+          "description": "写真の表示中にコントロールを開き、エフェクトと強さを変えます。"
+        },
+        {
+          "title": "リビングで楽しむ",
+          "description": "スライドショーを始めたり、時計を表示したり、ミュージックアプリで再生中の曲を操作したりできます。"
+        }
+      ],
+      "faq": [
+        {
+          "question": "自分の写真が表示されません。",
+          "answer": "Apple TVの設定でPhotofallに写真へのアクセスを許可し、iCloud写真をオンにしてください。写真が多い場合は、Apple TVに表示されるまで時間がかかることがあります。"
+        },
+        {
+          "question": "ギャラリーから基本コレクションが消えました。",
+          "answer": "自分の写真をお気に入りに追加すると、ギャラリーにその写真が表示され、基本コレクションは非表示になります。自分の写真をすべてお気に入りから削除すると、再び表示されます。"
+        },
+        {
+          "question": "元の写真は変更されますか？",
+          "answer": "いいえ。エフェクトと写真の色調は画面上でのみ適用され、元の写真は変更されません。"
+        },
+        {
+          "question": "音楽を操作できません。",
+          "answer": "ミュージックへのアクセスを許可し、先にミュージックアプリで曲を再生してください。Photofallは、ミュージックアプリで再生中の曲を表示し、操作します。"
+        },
+        {
+          "question": "iCloud同期をオンにすると、何が同期されますか？",
+          "answer": "同じApple Accountを使用するデバイス間で、エフェクト、強さ、写真の色調、スライドショーの間隔が同期されます。写真、お気に入り、構図は含まれません。初期設定ではオフです。"
+        },
+        {
+          "question": "写真が外部に送信されることはありますか？",
+          "answer": "いいえ。人物の検出を含む写真の処理はすべてApple TV内で行われ、開発者に送信されることはありません。プライバシーポリシー（英語）は https://sites.google.com/view/photofall でご覧いただけます。"
+        },
+        {
+          "question": "対応しているデバイスを教えてください。",
+          "answer": "tvOS 26以降を搭載したApple TVで利用できます。"
+        }
+      ],
+      "seoTitle": "Photofall for Apple TV — Gorani Apps",
+      "seoDescription": "自分の写真に雪、桜、落ち葉、雨のエフェクトを加えて楽しむApple TVアプリです。スライドショー、時計、音楽の操作にも対応しています。"
+    }
+  }
+}
