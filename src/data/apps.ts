@@ -22,3 +22,14 @@ export const apps: AppInfo[] = Object.entries(appSources)
 
 export const featuredApps = [...apps].sort((a, b) => a.showcase.order - b.showcase.order);
 export const getApp = (slug: string) => apps.find((app) => app.slug === slug);
+
+const RELATED_APPS_LIMIT = 3;
+
+/** 상세 페이지 아래에 소개할 다른 앱. 받을 수 있는 앱을 먼저 두고, 같은 상태끼리는 받은 순서를 지킨다. */
+export function relatedApps(currentSlug: string, candidates: readonly AppInfo[] = apps): AppInfo[] {
+  const others = candidates.filter((app) => app.slug !== currentSlug);
+  return [
+    ...others.filter((app) => app.status === 'released'),
+    ...others.filter((app) => app.status !== 'released'),
+  ].slice(0, RELATED_APPS_LIMIT);
+}
